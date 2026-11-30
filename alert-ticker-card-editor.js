@@ -1,5 +1,5 @@
 /**
- * AlertTicker Card Editor v1.3.31
+ * AlertTicker Card Editor v1.3.32
  * Visual editor for the AlertTicker Card custom Lovelace component.
  */
 
@@ -10,7 +10,7 @@ const html = LitElement.prototype.html;
 const css = LitElement.prototype.css;
 
 // Must match the version in alert-ticker-card.js
-const CARD_VERSION = "1.3.31";
+const CARD_VERSION = "1.3.32";
 
 // ---------------------------------------------------------------------------
 // Theme metadata — mirrors alert-ticker-card.js
@@ -8916,7 +8916,7 @@ class AlertTickerCardEditor extends LitElement {
                     <ha-input
                       .label="${this._t("group_secondary_text")}"
                       .value="${alert.group_secondary_text || ""}"
-                      placeholder="Tocca per gestire"
+                      placeholder="{names}"
                       @change="${(e) => this._updateAlert(index, { group_secondary_text: e.target.value || undefined })}"
                     ></ha-input>
                     <div class="helper-text">${this._t("group_secondary_text_help")}</div>
@@ -9127,7 +9127,7 @@ class AlertTickerCardEditor extends LitElement {
                   <ha-input
                     .label="${this._t("icon_image")}"
                     .value="${alert.icon_image || ""}"
-                    placeholder="/local/immagini/icona.png"
+                    placeholder="/local/images/icon.png"
                     @change="${(e) => this._updateAlert(index, { icon_image: e.target.value.trim() || undefined })}"
                   ></ha-input>
                   <div class="helper-text">${this._t("icon_image_help")}</div>

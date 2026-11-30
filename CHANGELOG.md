@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.32] - 2026-11-30
+
+### Fixed
+
+- **Italian placeholder in the editor** ([#256](https://github.com/djdevil/AlertTicker-Card/issues/256) reported by [@Gruesy42](https://github.com/Gruesy42)) — the "Group secondary text" field showed the Italian hint "Tocca per gestire" in every language. It now shows `{names}`, which is what the card displays when the field is empty. The image path hint was Italian too and is now `/local/images/icon.png`.
+
+---
+
 ## [1.3.31] - 2026-11-27
 
 ### Added
