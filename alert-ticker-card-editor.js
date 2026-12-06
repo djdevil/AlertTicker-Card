@@ -1,5 +1,5 @@
 /**
- * AlertTicker Card Editor v1.3.32
+ * AlertTicker Card Editor v1.3.33
  * Visual editor for the AlertTicker Card custom Lovelace component.
  */
 
@@ -10,7 +10,7 @@ const html = LitElement.prototype.html;
 const css = LitElement.prototype.css;
 
 // Must match the version in alert-ticker-card.js
-const CARD_VERSION = "1.3.32";
+const CARD_VERSION = "1.3.33";
 
 // ---------------------------------------------------------------------------
 // Theme metadata — mirrors alert-ticker-card.js
@@ -1694,6 +1694,41 @@ const ET = {
     overlay_rotation_help: "Quando sono attivi più avvisi contemporaneamente, il banner alterna tra di essi con contatore 1/N — come fa la card.",
     overlay_rotation_interval: "Intervallo rotazione (secondi)",
     overlay_rotation_interval_help: "Secondi di visualizzazione di ogni avviso prima di passare al successivo.",
+    overlay_layout: "Layout",
+    overlay_layout_banner: "Banner (classico)",
+    overlay_layout_toast: "Toast (notifica compatta)",
+    overlay_layout_help: "Il Toast è una notifica scura e compatta con un contorno colorato, come quelle di telefono o computer. Rende al meglio in un angolo.",
+    overlay_pos_top_left: "In alto a sinistra",
+    overlay_pos_top_right: "In alto a destra",
+    overlay_pos_bottom_left: "In basso a sinistra",
+    overlay_pos_bottom_right: "In basso a destra",
+    overlay_appearance: "Aspetto",
+    overlay_width: "Larghezza",
+    overlay_height: "Altezza minima",
+    overlay_margin: "Distanza dal bordo dello schermo",
+    overlay_padding: "Spaziatura interna",
+    overlay_border_radius: "Raggio degli angoli",
+    overlay_size_help: "Facoltativo. Un numero viene letto come pixel (410), oppure usa una misura CSS come 26rem o 90%. Lascia vuoto per il valore predefinito.",
+    overlay_opacity: "Opacità dello sfondo (%)",
+    overlay_opacity_help: "100 = pieno. Valori più bassi lasciano intravedere la dashboard.",
+    overlay_ha_theme: "Usa i colori del tema di Home Assistant",
+    overlay_ha_theme_help: "Il banner usa i colori di sfondo delle card e del testo del tuo tema al posto dello sfondo colorato.",
+    overlay_stack: "Impila più notifiche",
+    overlay_stack_help: "Mostra una notifica per ogni avviso attivo, una sotto l'altra, invece di una alla volta. Non disponibile insieme alla rotazione.",
+    overlay_stack_max: "Numero massimo di notifiche a schermo",
+    overlay_tap_action: "Il tocco esegue l'azione al tocco dell'avviso",
+    overlay_tap_action_help: "Toccando il banner si esegue l'azione al tocco dell'avviso (navigazione, URL, info entità o chiamata a un servizio) e il banner si chiude.",
+    overlay_alert_section: "Contenuto del banner overlay",
+    overlay_source_name: "Nome della sorgente",
+    overlay_source_name_help: "Mostrato al posto del badge, es. il nome dell'app o dell'integrazione. Sono supportati i template.",
+    overlay_source_icon: "Icona della sorgente",
+    overlay_source_icon_help: "Un'icona mdi: o un'emoji mostrata accanto al nome della sorgente.",
+    overlay_source_logo: "Logo della sorgente (URL immagine)",
+    overlay_source_logo_help: "Piccola immagine mostrata accanto al nome della sorgente, es. /local/logo.png. Usata al posto dell'icona della sorgente.",
+    overlay_thumbnail: "Miniatura (URL immagine o template)",
+    overlay_thumbnail_help: "Immagine mostrata a sinistra del banner al posto dell'icona: una locandina, una copertina, un'istantanea. Accetta un URL, un percorso /local/ o un template che ne restituisce uno.",
+    overlay_thumbnail_width: "Larghezza miniatura",
+    overlay_thumbnail_height: "Altezza miniatura",
     alert_overlay: "Mostra nell'overlay",
     alert_overlay_help: "Disattiva per escludere questo avviso dal banner overlay. Rimane visibile nella card normale.",
     disable_animation: "Disabilita animazioni 🎬",
@@ -2086,6 +2121,41 @@ const ET = {
     overlay_rotation_help: "When several alerts are active at once, cycle the banner through them with a 1/N counter — like the card does.",
     overlay_rotation_interval: "Rotation interval (seconds)",
     overlay_rotation_interval_help: "Seconds each alert stays on screen before switching to the next.",
+    overlay_layout: "Layout",
+    overlay_layout_banner: "Banner (classic)",
+    overlay_layout_toast: "Toast (compact notification)",
+    overlay_layout_help: "Toast is a compact dark notification with a colored outline, like the ones on a phone or computer. It works best in a corner.",
+    overlay_pos_top_left: "Top left",
+    overlay_pos_top_right: "Top right",
+    overlay_pos_bottom_left: "Bottom left",
+    overlay_pos_bottom_right: "Bottom right",
+    overlay_appearance: "Appearance",
+    overlay_width: "Width",
+    overlay_height: "Minimum height",
+    overlay_margin: "Distance from the screen edge",
+    overlay_padding: "Inner padding",
+    overlay_border_radius: "Corner radius",
+    overlay_size_help: "Optional. A number is read as pixels (410), or use a CSS size such as 26rem or 90%. Leave empty for the default.",
+    overlay_opacity: "Background opacity (%)",
+    overlay_opacity_help: "100 = solid. Lower values let the dashboard show through.",
+    overlay_ha_theme: "Use Home Assistant theme colors",
+    overlay_ha_theme_help: "The banner takes the card background and text colors of your theme instead of the colored background.",
+    overlay_stack: "Stack multiple notifications",
+    overlay_stack_help: "Shows one notification for each active alert, one under the other, instead of one at a time. Not available together with rotation.",
+    overlay_stack_max: "Maximum notifications on screen",
+    overlay_tap_action: "Tap runs the alert's tap action",
+    overlay_tap_action_help: "Tapping the banner runs the alert's tap action (navigate, URL, more info or service call) and closes it.",
+    overlay_alert_section: "Overlay banner content",
+    overlay_source_name: "Source name",
+    overlay_source_name_help: "Shown in place of the badge, e.g. the name of the app or integration. Templates are supported.",
+    overlay_source_icon: "Source icon",
+    overlay_source_icon_help: "An mdi: icon or an emoji shown next to the source name.",
+    overlay_source_logo: "Source logo (image URL)",
+    overlay_source_logo_help: "Small image shown next to the source name, e.g. /local/logo.png. Used instead of the source icon.",
+    overlay_thumbnail: "Thumbnail (image URL or template)",
+    overlay_thumbnail_help: "Picture shown on the left of the banner in place of the icon: a poster, a cover, a snapshot. Accepts a URL, a /local/ path or a template that returns one.",
+    overlay_thumbnail_width: "Thumbnail width",
+    overlay_thumbnail_height: "Thumbnail height",
     alert_overlay: "Show in overlay",
     alert_overlay_help: "Disable to exclude this alert from the overlay banner. It still appears in the normal card.",
     disable_animation: "Disable animations 🎬",
@@ -2476,6 +2546,41 @@ const ET = {
     overlay_rotation_help: "Quand plusieurs alertes sont actives, le banner les parcourt avec un compteur 1/N — comme le fait la carte.",
     overlay_rotation_interval: "Intervalle de rotation (secondes)",
     overlay_rotation_interval_help: "Secondes d'affichage de chaque alerte avant la suivante.",
+    overlay_layout: "Disposition",
+    overlay_layout_banner: "Banner (classique)",
+    overlay_layout_toast: "Toast (notification compacte)",
+    overlay_layout_help: "Le Toast est une notification sombre et compacte avec un contour coloré, comme celles d'un téléphone ou d'un ordinateur. Il rend mieux dans un coin.",
+    overlay_pos_top_left: "En haut à gauche",
+    overlay_pos_top_right: "En haut à droite",
+    overlay_pos_bottom_left: "En bas à gauche",
+    overlay_pos_bottom_right: "En bas à droite",
+    overlay_appearance: "Apparence",
+    overlay_width: "Largeur",
+    overlay_height: "Hauteur minimale",
+    overlay_margin: "Distance du bord de l'écran",
+    overlay_padding: "Marge intérieure",
+    overlay_border_radius: "Rayon des coins",
+    overlay_size_help: "Facultatif. Un nombre est lu en pixels (410), ou utilisez une taille CSS comme 26rem ou 90%. Laisser vide pour la valeur par défaut.",
+    overlay_opacity: "Opacité du fond (%)",
+    overlay_opacity_help: "100 = opaque. Des valeurs plus basses laissent voir le tableau de bord par transparence.",
+    overlay_ha_theme: "Utiliser les couleurs du thème Home Assistant",
+    overlay_ha_theme_help: "Le banner reprend les couleurs de fond des cartes et de texte de votre thème au lieu du fond coloré.",
+    overlay_stack: "Empiler plusieurs notifications",
+    overlay_stack_help: "Affiche une notification par alerte active, l'une sous l'autre, au lieu d'une seule à la fois. Non disponible avec l'alternance.",
+    overlay_stack_max: "Nombre maximal de notifications à l'écran",
+    overlay_tap_action: "Le tap exécute l'action au tap de l'alerte",
+    overlay_tap_action_help: "Un tap sur le banner exécute l'action au tap de l'alerte (navigation, URL, plus d'infos ou appel de service) et le ferme.",
+    overlay_alert_section: "Contenu du banner overlay",
+    overlay_source_name: "Nom de la source",
+    overlay_source_name_help: "Affiché à la place du badge, ex. le nom de l'application ou de l'intégration. Les templates sont pris en charge.",
+    overlay_source_icon: "Icône de la source",
+    overlay_source_icon_help: "Une icône mdi: ou un emoji affiché à côté du nom de la source.",
+    overlay_source_logo: "Logo de la source (URL de l'image)",
+    overlay_source_logo_help: "Petite image affichée à côté du nom de la source, ex. /local/logo.png. Utilisée à la place de l'icône de la source.",
+    overlay_thumbnail: "Miniature (URL de l'image ou template)",
+    overlay_thumbnail_help: "Image affichée à gauche du banner à la place de l'icône : une affiche, une pochette, une capture. Accepte une URL, un chemin /local/ ou un template qui en renvoie un.",
+    overlay_thumbnail_width: "Largeur de la miniature",
+    overlay_thumbnail_height: "Hauteur de la miniature",
     alert_overlay: "Afficher dans l'overlay",
     alert_overlay_help: "Désactiver pour exclure cette alerte du banner overlay. Elle reste visible dans la carte normale.",
     disable_animation: "Désactiver les animations 🎬",
@@ -2866,6 +2971,41 @@ const ET = {
     overlay_rotation_help: "Wenn mehrere Alerts gleichzeitig aktiv sind, wechselt das Banner zwischen ihnen mit 1/N-Zähler — wie die Karte.",
     overlay_rotation_interval: "Rotationsintervall (Sekunden)",
     overlay_rotation_interval_help: "Sekunden, die jeder Alert angezeigt wird, bevor zum nächsten gewechselt wird.",
+    overlay_layout: "Layout",
+    overlay_layout_banner: "Banner (klassisch)",
+    overlay_layout_toast: "Toast (kompakte Benachrichtigung)",
+    overlay_layout_help: "Der Toast ist eine kompakte, dunkle Benachrichtigung mit farbigem Rahmen, wie auf einem Smartphone oder Computer. Er wirkt am besten in einer Ecke.",
+    overlay_pos_top_left: "Oben links",
+    overlay_pos_top_right: "Oben rechts",
+    overlay_pos_bottom_left: "Unten links",
+    overlay_pos_bottom_right: "Unten rechts",
+    overlay_appearance: "Darstellung",
+    overlay_width: "Breite",
+    overlay_height: "Mindesthöhe",
+    overlay_margin: "Abstand zum Bildschirmrand",
+    overlay_padding: "Innenabstand",
+    overlay_border_radius: "Eckenradius",
+    overlay_size_help: "Optional. Eine Zahl wird als Pixel gelesen (410), oder eine CSS-Größe wie 26rem oder 90% verwenden. Leer lassen für den Standardwert.",
+    overlay_opacity: "Deckkraft des Hintergrunds (%)",
+    overlay_opacity_help: "100 = deckend. Bei niedrigeren Werten scheint das Dashboard durch.",
+    overlay_ha_theme: "Farben des Home Assistant-Themes verwenden",
+    overlay_ha_theme_help: "Das Banner übernimmt die Kartenhintergrund- und Textfarben deines Themes anstelle des farbigen Hintergrunds.",
+    overlay_stack: "Mehrere Benachrichtigungen stapeln",
+    overlay_stack_help: "Zeigt für jeden aktiven Alert eine Benachrichtigung untereinander an, statt nur eine nach der anderen. Nicht zusammen mit der Rotation verfügbar.",
+    overlay_stack_max: "Maximale Anzahl Benachrichtigungen auf dem Bildschirm",
+    overlay_tap_action: "Tap führt die Tap-Aktion des Alerts aus",
+    overlay_tap_action_help: "Ein Tap auf das Banner führt die Tap-Aktion des Alerts aus (Navigation, URL, Mehr Infos oder Dienstaufruf) und schließt es.",
+    overlay_alert_section: "Inhalt des Overlay-Banners",
+    overlay_source_name: "Name der Quelle",
+    overlay_source_name_help: "Wird anstelle des Badges angezeigt, z.B. der Name der App oder Integration. Templates werden unterstützt.",
+    overlay_source_icon: "Icon der Quelle",
+    overlay_source_icon_help: "Ein mdi:-Icon oder ein Emoji, das neben dem Namen der Quelle angezeigt wird.",
+    overlay_source_logo: "Logo der Quelle (Bild-URL)",
+    overlay_source_logo_help: "Kleines Bild neben dem Namen der Quelle, z.B. /local/logo.png. Wird anstelle des Icons der Quelle verwendet.",
+    overlay_thumbnail: "Vorschaubild (Bild-URL oder Template)",
+    overlay_thumbnail_help: "Bild, das links im Banner anstelle des Icons angezeigt wird: ein Poster, ein Cover, ein Schnappschuss. Akzeptiert eine URL, einen /local/-Pfad oder ein Template, das eines davon zurückgibt.",
+    overlay_thumbnail_width: "Breite des Vorschaubilds",
+    overlay_thumbnail_height: "Höhe des Vorschaubilds",
     alert_overlay: "Im Overlay anzeigen",
     alert_overlay_help: "Deaktivieren, um diesen Alarm vom Overlay-Banner auszuschließen. Er bleibt in der normalen Karte sichtbar.",
     disable_animation: "Animationen deaktivieren 🎬",
@@ -3256,6 +3396,41 @@ const ET = {
     overlay_rotation_help: "Wanneer meerdere meldingen tegelijk actief zijn, laat het banner ze afwisselend zien met 1/N-teller — zoals de kaart.",
     overlay_rotation_interval: "Rotatie-interval (seconden)",
     overlay_rotation_interval_help: "Seconden dat elke melding getoond wordt voordat naar de volgende wordt overgeschakeld.",
+    overlay_layout: "Indeling",
+    overlay_layout_banner: "Banner (klassiek)",
+    overlay_layout_toast: "Toast (compacte melding)",
+    overlay_layout_help: "De Toast is een compacte, donkere melding met een gekleurde rand, zoals op een telefoon of computer. Hij komt het best tot zijn recht in een hoek.",
+    overlay_pos_top_left: "Linksboven",
+    overlay_pos_top_right: "Rechtsboven",
+    overlay_pos_bottom_left: "Linksonder",
+    overlay_pos_bottom_right: "Rechtsonder",
+    overlay_appearance: "Weergave",
+    overlay_width: "Breedte",
+    overlay_height: "Minimale hoogte",
+    overlay_margin: "Afstand tot de schermrand",
+    overlay_padding: "Binnenmarge",
+    overlay_border_radius: "Hoekradius",
+    overlay_size_help: "Optioneel. Een getal wordt gelezen als pixels (410), of gebruik een CSS-maat zoals 26rem of 90%. Leeg laten voor de standaardwaarde.",
+    overlay_opacity: "Dekking van de achtergrond (%)",
+    overlay_opacity_help: "100 = volledig dekkend. Bij lagere waarden schijnt het dashboard erdoorheen.",
+    overlay_ha_theme: "Kleuren van het Home Assistant-thema gebruiken",
+    overlay_ha_theme_help: "De banner neemt de kaartachtergrond- en tekstkleuren van je thema over in plaats van de gekleurde achtergrond.",
+    overlay_stack: "Meerdere meldingen stapelen",
+    overlay_stack_help: "Toont voor elke actieve melding een notificatie, onder elkaar, in plaats van één tegelijk. Niet beschikbaar in combinatie met wisselen.",
+    overlay_stack_max: "Maximaal aantal notificaties op het scherm",
+    overlay_tap_action: "Tikken voert de tik-actie van de melding uit",
+    overlay_tap_action_help: "Tikken op de banner voert de tik-actie van de melding uit (navigeren, URL, meer info of dienst aanroepen) en sluit hem.",
+    overlay_alert_section: "Inhoud van de overlay-banner",
+    overlay_source_name: "Naam van de bron",
+    overlay_source_name_help: "Wordt getoond in plaats van de badge, bijv. de naam van de app of integratie. Templates worden ondersteund.",
+    overlay_source_icon: "Pictogram van de bron",
+    overlay_source_icon_help: "Een mdi:-pictogram of een emoji naast de naam van de bron.",
+    overlay_source_logo: "Logo van de bron (afbeeldings-URL)",
+    overlay_source_logo_help: "Kleine afbeelding naast de naam van de bron, bijv. /local/logo.png. Wordt gebruikt in plaats van het pictogram van de bron.",
+    overlay_thumbnail: "Miniatuur (afbeeldings-URL of template)",
+    overlay_thumbnail_help: "Afbeelding links in de banner in plaats van het pictogram: een poster, een cover, een snapshot. Accepteert een URL, een /local/-pad of een template dat er een teruggeeft.",
+    overlay_thumbnail_width: "Breedte miniatuur",
+    overlay_thumbnail_height: "Hoogte miniatuur",
     alert_overlay: "Tonen in overlay",
     alert_overlay_help: "Schakel uit om deze melding uit te sluiten van de overlay-banner. Ze blijft zichtbaar in de normale kaart.",
     disable_animation: "Animaties uitschakelen 🎬",
@@ -3646,6 +3821,41 @@ const ET = {
     overlay_rotation_help: "Khi nhiều báo động cùng hoạt động, banner luân phiên giữa chúng với bộ đếm 1/N — như card làm.",
     overlay_rotation_interval: "Khoảng thời gian xoay (giây)",
     overlay_rotation_interval_help: "Số giây mỗi báo động hiển thị trước khi chuyển sang báo động tiếp theo.",
+    overlay_layout: "Bố cục",
+    overlay_layout_banner: "Banner (cổ điển)",
+    overlay_layout_toast: "Toast (thông báo thu gọn)",
+    overlay_layout_help: "Toast là thông báo nhỏ gọn, nền tối với viền màu, giống thông báo trên điện thoại hoặc máy tính. Hiển thị đẹp nhất ở góc màn hình.",
+    overlay_pos_top_left: "Trên cùng bên trái",
+    overlay_pos_top_right: "Trên cùng bên phải",
+    overlay_pos_bottom_left: "Dưới cùng bên trái",
+    overlay_pos_bottom_right: "Dưới cùng bên phải",
+    overlay_appearance: "Giao diện",
+    overlay_width: "Chiều rộng",
+    overlay_height: "Chiều cao tối thiểu",
+    overlay_margin: "Khoảng cách đến mép màn hình",
+    overlay_padding: "Khoảng đệm bên trong",
+    overlay_border_radius: "Bán kính bo góc",
+    overlay_size_help: "Tùy chọn. Một con số được hiểu là pixel (410), hoặc dùng kích thước CSS như 26rem hay 90%. Để trống để dùng mặc định.",
+    overlay_opacity: "Độ mờ đục của nền (%)",
+    overlay_opacity_help: "100 = đặc hoàn toàn. Giá trị thấp hơn cho phép nhìn xuyên thấy dashboard.",
+    overlay_ha_theme: "Dùng màu của chủ đề Home Assistant",
+    overlay_ha_theme_help: "Banner lấy màu nền thẻ và màu chữ của chủ đề thay cho nền màu.",
+    overlay_stack: "Xếp chồng nhiều thông báo",
+    overlay_stack_help: "Hiển thị một thông báo cho mỗi báo động đang hoạt động, xếp lần lượt từ trên xuống, thay vì từng cái một. Không dùng được cùng với chế độ xoay.",
+    overlay_stack_max: "Số thông báo tối đa trên màn hình",
+    overlay_tap_action: "Nhấn để chạy hành động nhấn của báo động",
+    overlay_tap_action_help: "Nhấn vào banner sẽ chạy hành động nhấn của báo động (điều hướng, URL, xem thêm thông tin hoặc gọi dịch vụ) rồi đóng banner.",
+    overlay_alert_section: "Nội dung banner overlay",
+    overlay_source_name: "Tên nguồn",
+    overlay_source_name_help: "Hiển thị thay cho badge, vd. tên ứng dụng hoặc tích hợp. Hỗ trợ template.",
+    overlay_source_icon: "Biểu tượng nguồn",
+    overlay_source_icon_help: "Một biểu tượng mdi: hoặc emoji hiển thị cạnh tên nguồn.",
+    overlay_source_logo: "Logo nguồn (URL hình ảnh)",
+    overlay_source_logo_help: "Hình nhỏ hiển thị cạnh tên nguồn, vd. /local/logo.png. Được dùng thay cho biểu tượng nguồn.",
+    overlay_thumbnail: "Ảnh thu nhỏ (URL hình ảnh hoặc template)",
+    overlay_thumbnail_help: "Hình hiển thị bên trái banner thay cho biểu tượng: poster, ảnh bìa, ảnh chụp nhanh. Chấp nhận URL, đường dẫn /local/ hoặc template trả về một trong hai.",
+    overlay_thumbnail_width: "Chiều rộng ảnh thu nhỏ",
+    overlay_thumbnail_height: "Chiều cao ảnh thu nhỏ",
     alert_overlay: "Hiển thị trong overlay",
     alert_overlay_help: "Tắt để loại trừ cảnh báo này khỏi banner overlay. Nó vẫn hiển thị trong thẻ thông thường.",
     disable_animation: "Tắt hoạt ảnh 🎬",
@@ -4036,6 +4246,41 @@ const ET = {
     overlay_rotation_help: "Когда несколько предупреждений активны одновременно, банер чередует их со счётчиком 1/N — как карта.",
     overlay_rotation_interval: "Интервал ротации (секунды)",
     overlay_rotation_interval_help: "Секунды отображения каждого предупреждения перед переключением на следующее.",
+    overlay_layout: "Макет",
+    overlay_layout_banner: "Баннер (классический)",
+    overlay_layout_toast: "Toast (компактное уведомление)",
+    overlay_layout_help: "Toast — компактное тёмное уведомление с цветной рамкой, как на телефоне или компьютере. Лучше всего смотрится в углу.",
+    overlay_pos_top_left: "Вверху слева",
+    overlay_pos_top_right: "Вверху справа",
+    overlay_pos_bottom_left: "Внизу слева",
+    overlay_pos_bottom_right: "Внизу справа",
+    overlay_appearance: "Внешний вид",
+    overlay_width: "Ширина",
+    overlay_height: "Минимальная высота",
+    overlay_margin: "Отступ от края экрана",
+    overlay_padding: "Внутренний отступ",
+    overlay_border_radius: "Радиус скругления углов",
+    overlay_size_help: "Необязательно. Число считается пикселями (410), либо укажите размер CSS, например 26rem или 90%. Оставьте пустым для значения по умолчанию.",
+    overlay_opacity: "Непрозрачность фона (%)",
+    overlay_opacity_help: "100 = полностью непрозрачный. При меньших значениях сквозь фон виден дашборд.",
+    overlay_ha_theme: "Использовать цвета темы Home Assistant",
+    overlay_ha_theme_help: "Баннер использует цвет фона карточек и цвет текста вашей темы вместо цветного фона.",
+    overlay_stack: "Показывать несколько уведомлений стопкой",
+    overlay_stack_help: "Показывает по одному уведомлению на каждое активное оповещение, одно под другим, а не по одному за раз. Недоступно вместе с чередованием.",
+    overlay_stack_max: "Максимум уведомлений на экране",
+    overlay_tap_action: "Нажатие выполняет действие по нажатию оповещения",
+    overlay_tap_action_help: "Нажатие на баннер выполняет действие по нажатию оповещения (переход, URL, подробная информация или вызов сервиса) и закрывает его.",
+    overlay_alert_section: "Содержимое оверлей-баннера",
+    overlay_source_name: "Название источника",
+    overlay_source_name_help: "Показывается вместо бейджа, например название приложения или интеграции. Поддерживаются шаблоны.",
+    overlay_source_icon: "Значок источника",
+    overlay_source_icon_help: "Значок mdi: или эмодзи рядом с названием источника.",
+    overlay_source_logo: "Логотип источника (URL изображения)",
+    overlay_source_logo_help: "Небольшое изображение рядом с названием источника, например /local/logo.png. Используется вместо значка источника.",
+    overlay_thumbnail: "Миниатюра (URL изображения или шаблон)",
+    overlay_thumbnail_help: "Изображение слева в баннере вместо значка: постер, обложка, снимок. Принимает URL, путь /local/ или шаблон, который их возвращает.",
+    overlay_thumbnail_width: "Ширина миниатюры",
+    overlay_thumbnail_height: "Высота миниатюры",
     alert_overlay: "Показывать в оверлее",
     alert_overlay_help: "Отключите, чтобы исключить это оповещение из баннера оверлея. Оно останется видимым в обычной карточке.",
     disable_animation: "Отключить анимации 🎬",
@@ -4422,6 +4667,41 @@ const ET = {
     overlay_rotation_help: "Når flere alerts er aktive samtidigt, skifter banneret mellem dem med 1/N-tæller — ligesom kortet gør.",
     overlay_rotation_interval: "Rotationsinterval (sekunder)",
     overlay_rotation_interval_help: "Sekunder hvert alert vises, før der skiftes til næste.",
+    overlay_layout: "Layout",
+    overlay_layout_banner: "Banner (klassisk)",
+    overlay_layout_toast: "Toast (kompakt notifikation)",
+    overlay_layout_help: "Toast er en kompakt, mørk notifikation med en farvet kant, ligesom på en telefon eller computer. Den fungerer bedst i et hjørne.",
+    overlay_pos_top_left: "Øverst til venstre",
+    overlay_pos_top_right: "Øverst til højre",
+    overlay_pos_bottom_left: "Nederst til venstre",
+    overlay_pos_bottom_right: "Nederst til højre",
+    overlay_appearance: "Udseende",
+    overlay_width: "Bredde",
+    overlay_height: "Minimumshøjde",
+    overlay_margin: "Afstand til skærmkanten",
+    overlay_padding: "Indvendig afstand",
+    overlay_border_radius: "Hjørneradius",
+    overlay_size_help: "Valgfrit. Et tal læses som pixels (410), eller brug en CSS-størrelse som 26rem eller 90%. Lad stå tom for standardværdien.",
+    overlay_opacity: "Baggrundens opacitet (%)",
+    overlay_opacity_help: "100 = helt dækkende. Lavere værdier lader dashboardet skinne igennem.",
+    overlay_ha_theme: "Brug farverne fra Home Assistant-temaet",
+    overlay_ha_theme_help: "Banneret bruger dit temas kortbaggrunds- og tekstfarver i stedet for den farvede baggrund.",
+    overlay_stack: "Stabl flere notifikationer",
+    overlay_stack_help: "Viser én notifikation for hver aktiv advarsel, under hinanden, i stedet for én ad gangen. Kan ikke bruges sammen med skift mellem alerts.",
+    overlay_stack_max: "Maksimalt antal notifikationer på skærmen",
+    overlay_tap_action: "Klik udfører advarslens klik-handling",
+    overlay_tap_action_help: "Et klik på banneret udfører advarslens klik-handling (navigation, URL, mere info eller servicekald) og lukker det.",
+    overlay_alert_section: "Indhold i overlay-banner",
+    overlay_source_name: "Kildens navn",
+    overlay_source_name_help: "Vises i stedet for badget, f.eks. navnet på appen eller integrationen. Templates understøttes.",
+    overlay_source_icon: "Kildens ikon",
+    overlay_source_icon_help: "Et mdi:-ikon eller en emoji, der vises ved siden af kildens navn.",
+    overlay_source_logo: "Kildens logo (billed-URL)",
+    overlay_source_logo_help: "Lille billede ved siden af kildens navn, f.eks. /local/logo.png. Bruges i stedet for kildens ikon.",
+    overlay_thumbnail: "Miniature (billed-URL eller template)",
+    overlay_thumbnail_help: "Billede, der vises til venstre i banneret i stedet for ikonet: en plakat, et cover, et snapshot. Accepterer en URL, en /local/-sti eller en template, der returnerer en af dem.",
+    overlay_thumbnail_width: "Miniaturens bredde",
+    overlay_thumbnail_height: "Miniaturens højde",
     alert_overlay: "Vis i overlay",
     alert_overlay_help: "Deaktiver for at udelukke denne advarsel fra overlay-banneret. Den forbliver synlig i det normale kort.",
     disable_animation: "Deaktiver animationer 🎬",
@@ -4816,6 +5096,41 @@ const ET = {
     overlay_rotation_help: "Když je současně aktivních více upozornění, banner mezi nimi střídá s počítadlem 1/N — stejně jako karta.",
     overlay_rotation_interval: "Interval střídání (sekundy)",
     overlay_rotation_interval_help: "Sekundy zobrazení každého upozornění před přepnutím na další.",
+    overlay_layout: "Rozvržení",
+    overlay_layout_banner: "Baner (klasický)",
+    overlay_layout_toast: "Toast (kompaktní oznámení)",
+    overlay_layout_help: "Toast je kompaktní tmavé oznámení s barevným obrysem, jako na telefonu nebo počítači. Nejlépe vypadá v rohu.",
+    overlay_pos_top_left: "Vlevo nahoře",
+    overlay_pos_top_right: "Vpravo nahoře",
+    overlay_pos_bottom_left: "Vlevo dole",
+    overlay_pos_bottom_right: "Vpravo dole",
+    overlay_appearance: "Vzhled",
+    overlay_width: "Šířka",
+    overlay_height: "Minimální výška",
+    overlay_margin: "Vzdálenost od okraje obrazovky",
+    overlay_padding: "Vnitřní odsazení",
+    overlay_border_radius: "Zaoblení rohů",
+    overlay_size_help: "Volitelné. Číslo se bere jako pixely (410), nebo použijte velikost CSS, např. 26rem nebo 90%. Ponechte prázdné pro výchozí hodnotu.",
+    overlay_opacity: "Neprůhlednost pozadí (%)",
+    overlay_opacity_help: "100 = plně neprůhledné. Při nižších hodnotách prosvítá dashboard.",
+    overlay_ha_theme: "Použít barvy vzhledu Home Assistant",
+    overlay_ha_theme_help: "Baner převezme barvu pozadí karet a barvu textu z vašeho vzhledu místo barevného pozadí.",
+    overlay_stack: "Skládat více oznámení pod sebe",
+    overlay_stack_help: "Zobrazí jedno oznámení pro každé aktivní upozornění, jedno pod druhým, místo jednoho po druhém. Nelze použít společně se střídáním.",
+    overlay_stack_max: "Maximální počet oznámení na obrazovce",
+    overlay_tap_action: "Dotyk spustí akci při doteku daného upozornění",
+    overlay_tap_action_help: "Dotyk na baner spustí akci při doteku daného upozornění (navigace, URL, více info nebo spuštění služby) a zavře ho.",
+    overlay_alert_section: "Obsah překryvného oznámení",
+    overlay_source_name: "Název zdroje",
+    overlay_source_name_help: "Zobrazí se místo nadpisu, např. název aplikace nebo integrace. Šablony jsou podporovány.",
+    overlay_source_icon: "Ikona zdroje",
+    overlay_source_icon_help: "Ikona mdi: nebo emoji zobrazené vedle názvu zdroje.",
+    overlay_source_logo: "Logo zdroje (URL obrázku)",
+    overlay_source_logo_help: "Malý obrázek zobrazený vedle názvu zdroje, např. /local/logo.png. Použije se místo ikony zdroje.",
+    overlay_thumbnail: "Náhled (URL obrázku nebo šablona)",
+    overlay_thumbnail_help: "Obrázek zobrazený vlevo v baneru místo ikony: plakát, obal, snímek. Přijímá URL, cestu /local/ nebo šablonu, která je vrací.",
+    overlay_thumbnail_width: "Šířka náhledu",
+    overlay_thumbnail_height: "Výška náhledu",
     alert_overlay: "Zobrazit v overlay",
     alert_overlay_help: "Deaktivujte pro vyloučení tohoto upozornění z banneru overlay. Zůstane viditelné v normální kartě.",
     disable_animation: "Zakázat animace 🎬",
@@ -5210,6 +5525,41 @@ const ET = {
     overlay_rotation_help: "Quando vários alertas estão ativos simultaneamente, o banner alterna entre eles com contador 1/N — como o card faz.",
     overlay_rotation_interval: "Intervalo de rotação (segundos)",
     overlay_rotation_interval_help: "Segundos que cada alerta fica em tela antes de passar ao próximo.",
+    overlay_layout: "Layout",
+    overlay_layout_banner: "Banner (clássico)",
+    overlay_layout_toast: "Toast (notificação compacta)",
+    overlay_layout_help: "O Toast é uma notificação escura e compacta com contorno colorido, como as de um celular ou computador. Funciona melhor em um canto.",
+    overlay_pos_top_left: "Topo à esquerda",
+    overlay_pos_top_right: "Topo à direita",
+    overlay_pos_bottom_left: "Rodapé à esquerda",
+    overlay_pos_bottom_right: "Rodapé à direita",
+    overlay_appearance: "Aparência",
+    overlay_width: "Largura",
+    overlay_height: "Altura mínima",
+    overlay_margin: "Distância da borda da tela",
+    overlay_padding: "Espaçamento interno",
+    overlay_border_radius: "Raio dos cantos",
+    overlay_size_help: "Opcional. Um número é lido como pixels (410), ou use um tamanho CSS como 26rem ou 90%. Deixe vazio para o padrão.",
+    overlay_opacity: "Opacidade do fundo (%)",
+    overlay_opacity_help: "100 = sólido. Valores menores deixam o dashboard aparecer por trás.",
+    overlay_ha_theme: "Usar as cores do tema do Home Assistant",
+    overlay_ha_theme_help: "O banner usa as cores de fundo dos cards e de texto do seu tema em vez do fundo colorido.",
+    overlay_stack: "Empilhar várias notificações",
+    overlay_stack_help: "Mostra uma notificação para cada alerta ativo, uma abaixo da outra, em vez de uma por vez. Não disponível junto com a alternância.",
+    overlay_stack_max: "Máximo de notificações na tela",
+    overlay_tap_action: "O toque executa a ação de toque do alerta",
+    overlay_tap_action_help: "Tocar no banner executa a ação de toque do alerta (navegar, URL, mais informações ou chamada de serviço) e o fecha.",
+    overlay_alert_section: "Conteúdo do banner overlay",
+    overlay_source_name: "Nome da origem",
+    overlay_source_name_help: "Exibido no lugar do badge, ex. o nome do app ou da integração. Templates são suportados.",
+    overlay_source_icon: "Ícone da origem",
+    overlay_source_icon_help: "Um ícone mdi: ou um emoji exibido ao lado do nome da origem.",
+    overlay_source_logo: "Logo da origem (URL da imagem)",
+    overlay_source_logo_help: "Imagem pequena exibida ao lado do nome da origem, ex. /local/logo.png. Usada no lugar do ícone da origem.",
+    overlay_thumbnail: "Miniatura (URL da imagem ou template)",
+    overlay_thumbnail_help: "Imagem exibida à esquerda do banner no lugar do ícone: um pôster, uma capa, uma captura. Aceita uma URL, um caminho /local/ ou um template que retorne um deles.",
+    overlay_thumbnail_width: "Largura da miniatura",
+    overlay_thumbnail_height: "Altura da miniatura",
     alert_overlay: "Mostrar no overlay",
     alert_overlay_help: "Desative para excluir este alerta do banner overlay. Ele permanece visível no cartão normal.",
     disable_animation: "Desativar animações 🎬",
@@ -5600,6 +5950,41 @@ const ET = {
     overlay_rotation_help: "Cuando varias alertas están activas al mismo tiempo, el banner alterna entre ellas con contador 1/N — como lo hace la tarjeta.",
     overlay_rotation_interval: "Intervalo de rotación (segundos)",
     overlay_rotation_interval_help: "Segundos que cada alerta se muestra antes de pasar a la siguiente.",
+    overlay_layout: "Diseño",
+    overlay_layout_banner: "Banner (clásico)",
+    overlay_layout_toast: "Toast (notificación compacta)",
+    overlay_layout_help: "El Toast es una notificación oscura y compacta con un contorno de color, como las de un móvil o un ordenador. Queda mejor en una esquina.",
+    overlay_pos_top_left: "Arriba a la izquierda",
+    overlay_pos_top_right: "Arriba a la derecha",
+    overlay_pos_bottom_left: "Abajo a la izquierda",
+    overlay_pos_bottom_right: "Abajo a la derecha",
+    overlay_appearance: "Apariencia",
+    overlay_width: "Ancho",
+    overlay_height: "Altura mínima",
+    overlay_margin: "Distancia al borde de la pantalla",
+    overlay_padding: "Relleno interior",
+    overlay_border_radius: "Radio de las esquinas",
+    overlay_size_help: "Opcional. Un número se interpreta como píxeles (410), o usa un tamaño CSS como 26rem o 90%. Deja vacío para el valor predeterminado.",
+    overlay_opacity: "Opacidad del fondo (%)",
+    overlay_opacity_help: "100 = sólido. Los valores más bajos dejan ver el dashboard a través.",
+    overlay_ha_theme: "Usar los colores del tema de Home Assistant",
+    overlay_ha_theme_help: "El banner toma los colores de fondo de las tarjetas y de texto de tu tema en lugar del fondo de color.",
+    overlay_stack: "Apilar varias notificaciones",
+    overlay_stack_help: "Muestra una notificación por cada alerta activa, una debajo de otra, en lugar de una cada vez. No disponible junto con la alternancia.",
+    overlay_stack_max: "Máximo de notificaciones en pantalla",
+    overlay_tap_action: "Al tocar se ejecuta la acción al tocar de la alerta",
+    overlay_tap_action_help: "Al tocar el banner se ejecuta la acción al tocar de la alerta (navegar, URL, más información o llamada a servicio) y se cierra.",
+    overlay_alert_section: "Contenido del banner overlay",
+    overlay_source_name: "Nombre del origen",
+    overlay_source_name_help: "Se muestra en lugar del badge, ej. el nombre de la app o de la integración. Se admiten plantillas.",
+    overlay_source_icon: "Icono del origen",
+    overlay_source_icon_help: "Un icono mdi: o un emoji que se muestra junto al nombre del origen.",
+    overlay_source_logo: "Logo del origen (URL de la imagen)",
+    overlay_source_logo_help: "Imagen pequeña que se muestra junto al nombre del origen, ej. /local/logo.png. Se usa en lugar del icono del origen.",
+    overlay_thumbnail: "Miniatura (URL de la imagen o plantilla)",
+    overlay_thumbnail_help: "Imagen que se muestra a la izquierda del banner en lugar del icono: un póster, una carátula, una captura. Acepta una URL, una ruta /local/ o una plantilla que devuelva una.",
+    overlay_thumbnail_width: "Ancho de la miniatura",
+    overlay_thumbnail_height: "Altura de la miniatura",
     alert_overlay: "Mostrar en overlay",
     alert_overlay_help: "Desactiva para excluir esta alerta del banner overlay. Sigue siendo visible en la tarjeta normal.",
     disable_animation: "Deshabilitar animaciones 🎬",
@@ -5990,6 +6375,41 @@ const ET = {
     overlay_rotation_help: "Aynı anda birden fazla alarm aktifken, banner 1/N sayacıyla aralarında döner — kartın yaptığı gibi.",
     overlay_rotation_interval: "Rotasyon aralığı (saniye)",
     overlay_rotation_interval_help: "Her alarmın sonrakine geçmeden önce ekranda kaldığı saniye sayısı.",
+    overlay_layout: "Düzen",
+    overlay_layout_banner: "Banner (klasik)",
+    overlay_layout_toast: "Toast (kompakt bildirim)",
+    overlay_layout_help: "Toast, telefon veya bilgisayardaki bildirimler gibi renkli çerçeveli, kompakt ve koyu bir bildirimdir. En iyi bir köşede görünür.",
+    overlay_pos_top_left: "Sol üst",
+    overlay_pos_top_right: "Sağ üst",
+    overlay_pos_bottom_left: "Sol alt",
+    overlay_pos_bottom_right: "Sağ alt",
+    overlay_appearance: "Görünüm",
+    overlay_width: "Genişlik",
+    overlay_height: "Minimum yükseklik",
+    overlay_margin: "Ekran kenarına uzaklık",
+    overlay_padding: "İç boşluk",
+    overlay_border_radius: "Köşe yarıçapı",
+    overlay_size_help: "İsteğe bağlı. Sayı piksel olarak okunur (410) veya 26rem ya da 90% gibi bir CSS boyutu kullanın. Varsayılan için boş bırak.",
+    overlay_opacity: "Arka plan opaklığı (%)",
+    overlay_opacity_help: "100 = tam opak. Daha düşük değerlerde dashboard arkadan görünür.",
+    overlay_ha_theme: "Home Assistant tema renklerini kullan",
+    overlay_ha_theme_help: "Banner, renkli arka plan yerine temanızın kart arka planı ve metin renklerini kullanır.",
+    overlay_stack: "Birden fazla bildirimi alt alta göster",
+    overlay_stack_help: "Tek tek göstermek yerine her etkin uyarı için bir bildirimi alt alta gösterir. Alarmlar arasında geçiş ile birlikte kullanılamaz.",
+    overlay_stack_max: "Ekrandaki maksimum bildirim sayısı",
+    overlay_tap_action: "Dokunma, uyarının dokunma eylemini çalıştırır",
+    overlay_tap_action_help: "Banner'a dokunmak uyarının dokunma eylemini (sayfaya gitme, URL, daha fazla bilgi veya servis çağrısı) çalıştırır ve banner'ı kapatır.",
+    overlay_alert_section: "Overlay banner içeriği",
+    overlay_source_name: "Kaynak adı",
+    overlay_source_name_help: "Rozetin yerine gösterilir, örn. uygulamanın veya entegrasyonun adı. Şablonlar desteklenir.",
+    overlay_source_icon: "Kaynak simgesi",
+    overlay_source_icon_help: "Kaynak adının yanında gösterilen bir mdi: simgesi veya emoji.",
+    overlay_source_logo: "Kaynak logosu (görsel URL)",
+    overlay_source_logo_help: "Kaynak adının yanında gösterilen küçük görsel, örn. /local/logo.png. Kaynak simgesinin yerine kullanılır.",
+    overlay_thumbnail: "Küçük resim (görsel URL veya şablon)",
+    overlay_thumbnail_help: "Banner'ın solunda simge yerine gösterilen resim: bir afiş, bir kapak, bir anlık görüntü. URL, /local/ yolu veya bunlardan birini döndüren bir şablon kabul eder.",
+    overlay_thumbnail_width: "Küçük resim genişliği",
+    overlay_thumbnail_height: "Küçük resim yüksekliği",
     alert_overlay: "Overlay'de göster",
     alert_overlay_help: "Bu uyarıyı overlay banner'ından hariç tutmak için devre dışı bırakın. Normal kartta görünür kalmaya devam eder.",
     disable_animation: "Animasyonları devre dışı bırak 🎬",
@@ -6400,6 +6820,41 @@ const ET = {
     overlay_rotation_interval: "Интервал смењивања (секунде)",
     overlay_rotation_interval_help:
       "Број секунди приказа сваког упозорења пре преласка на следеће.",
+    overlay_layout: "Распоред",
+    overlay_layout_banner: "Банер (класичан)",
+    overlay_layout_toast: "Toast (компактно обавештење)",
+    overlay_layout_help: "Toast је компактно тамно обавештење са обојеним оквиром, као на телефону или рачунару. Најбоље изгледа у углу.",
+    overlay_pos_top_left: "Горе лево",
+    overlay_pos_top_right: "Горе десно",
+    overlay_pos_bottom_left: "Доле лево",
+    overlay_pos_bottom_right: "Доле десно",
+    overlay_appearance: "Изглед",
+    overlay_width: "Ширина",
+    overlay_height: "Минимална висина",
+    overlay_margin: "Растојање од ивице екрана",
+    overlay_padding: "Унутрашњи размак",
+    overlay_border_radius: "Заобљење углова",
+    overlay_size_help: "Необавезно. Број се чита као пиксели (410), или користите CSS величину као што је 26rem или 90%. Оставите празно за подразумевану вредност.",
+    overlay_opacity: "Непрозирност позадине (%)",
+    overlay_opacity_help: "100 = потпуно непрозирно. Ниже вредности пропуштају приказ контролне табле.",
+    overlay_ha_theme: "Користи боје Home Assistant теме",
+    overlay_ha_theme_help: "Банер преузима боју позадине картица и боју текста ваше теме уместо обојене позадине.",
+    overlay_stack: "Сложи више обавештења",
+    overlay_stack_help: "Приказује по једно обавештење за свако активно упозорење, једно испод другог, уместо једног по једног. Није доступно заједно са смењивањем.",
+    overlay_stack_max: "Највећи број обавештења на екрану",
+    overlay_tap_action: "Додир покреће радњу на додир упозорења",
+    overlay_tap_action_help: "Додир на банер покреће радњу на додир упозорења (навигација, URL, информације о ентитету или позив сервиса) и затвара га.",
+    overlay_alert_section: "Садржај преклапајућег банера",
+    overlay_source_name: "Назив извора",
+    overlay_source_name_help: "Приказује се уместо беџа, нпр. назив апликације или интеграције. Шаблони су подржани.",
+    overlay_source_icon: "Икона извора",
+    overlay_source_icon_help: "Икона mdi: или емоџи приказан поред назива извора.",
+    overlay_source_logo: "Лого извора (URL слике)",
+    overlay_source_logo_help: "Мала слика приказана поред назива извора, нпр. /local/logo.png. Користи се уместо иконе извора.",
+    overlay_thumbnail: "Сличица (URL слике или шаблон)",
+    overlay_thumbnail_help: "Слика приказана лево у банеру уместо иконе: постер, омот, снимак. Прихвата URL, путању /local/ или шаблон који их враћа.",
+    overlay_thumbnail_width: "Ширина сличице",
+    overlay_thumbnail_height: "Висина сличице",
     alert_overlay: "Прикажи у преклапању",
     alert_overlay_help:
       "Искључите да бисте изузели ово упозорење из преклапајућег банера. Остаје видљиво на уобичајеној картици.",
@@ -6869,6 +7324,41 @@ const ET = {
     overlay_rotation_interval: "Interval smenjivanja (sekunde)",
     overlay_rotation_interval_help:
       "Broj sekundi prikaza svakog upozorenja pre prelaska na sledeće.",
+    overlay_layout: "Raspored",
+    overlay_layout_banner: "Baner (klasičan)",
+    overlay_layout_toast: "Toast (kompaktno obaveštenje)",
+    overlay_layout_help: "Toast je kompaktno tamno obaveštenje sa obojenim okvirom, kao na telefonu ili računaru. Najbolje izgleda u uglu.",
+    overlay_pos_top_left: "Gore levo",
+    overlay_pos_top_right: "Gore desno",
+    overlay_pos_bottom_left: "Dole levo",
+    overlay_pos_bottom_right: "Dole desno",
+    overlay_appearance: "Izgled",
+    overlay_width: "Širina",
+    overlay_height: "Minimalna visina",
+    overlay_margin: "Rastojanje od ivice ekrana",
+    overlay_padding: "Unutrašnji razmak",
+    overlay_border_radius: "Zaobljenje uglova",
+    overlay_size_help: "Neobavezno. Broj se čita kao pikseli (410), ili koristite CSS veličinu kao što je 26rem ili 90%. Ostavite prazno za podrazumevanu vrednost.",
+    overlay_opacity: "Neprozirnost pozadine (%)",
+    overlay_opacity_help: "100 = potpuno neprozirno. Niže vrednosti propuštaju prikaz kontrolne table.",
+    overlay_ha_theme: "Koristi boje Home Assistant teme",
+    overlay_ha_theme_help: "Baner preuzima boju pozadine kartica i boju teksta vaše teme umesto obojene pozadine.",
+    overlay_stack: "Složi više obaveštenja",
+    overlay_stack_help: "Prikazuje po jedno obaveštenje za svako aktivno upozorenje, jedno ispod drugog, umesto jednog po jednog. Nije dostupno zajedno sa smenjivanjem.",
+    overlay_stack_max: "Najveći broj obaveštenja na ekranu",
+    overlay_tap_action: "Dodir pokreće radnju na dodir upozorenja",
+    overlay_tap_action_help: "Dodir na baner pokreće radnju na dodir upozorenja (navigacija, URL, informacije o entitetu ili poziv servisa) i zatvara ga.",
+    overlay_alert_section: "Sadržaj preklapajućeg banera",
+    overlay_source_name: "Naziv izvora",
+    overlay_source_name_help: "Prikazuje se umesto bedža, npr. naziv aplikacije ili integracije. Šabloni su podržani.",
+    overlay_source_icon: "Ikona izvora",
+    overlay_source_icon_help: "Ikona mdi: ili emodži prikazan pored naziva izvora.",
+    overlay_source_logo: "Logo izvora (URL slike)",
+    overlay_source_logo_help: "Mala slika prikazana pored naziva izvora, npr. /local/logo.png. Koristi se umesto ikone izvora.",
+    overlay_thumbnail: "Sličica (URL slike ili šablon)",
+    overlay_thumbnail_help: "Slika prikazana levo u baneru umesto ikone: poster, omot, snimak. Prihvata URL, putanju /local/ ili šablon koji ih vraća.",
+    overlay_thumbnail_width: "Širina sličice",
+    overlay_thumbnail_height: "Visina sličice",
     alert_overlay: "Prikaži u preklapanju",
     alert_overlay_help:
       "Isključite da biste izuzeli ovo upozorenje iz preklapajućeg banera. Ostaje vidljivo na uobičajenoj kartici.",
@@ -8162,6 +8652,7 @@ class AlertTickerCardEditor extends LitElement {
   _renderOverlayTab() {
     const cfg = this._config;
     const pos = cfg.overlay_position || "top";
+    const isToast = cfg.overlay_layout === "toast";
     return html`
       ${this._renderSectionHeader("tab_overlay")}
       <div class="tab-content">
@@ -8194,13 +8685,25 @@ class AlertTickerCardEditor extends LitElement {
           <div class="overlay-how-it-works">💡 ${this._t("overlay_how_works")}</div>
           <div class="overlay-controls">
             <div class="native-select-wrap">
+              <label class="native-select-label">${this._t("overlay_layout")}</label>
+              <select class="native-select"
+                @change="${(e) => this._fireConfig({ ...this._config, overlay_layout: e.target.value === "toast" ? "toast" : undefined })}"
+              >
+                <option value="banner" ?selected="${!isToast}">${this._t("overlay_layout_banner")}</option>
+                <option value="toast"  ?selected="${isToast}">${this._t("overlay_layout_toast")}</option>
+              </select>
+            </div>
+            <div class="helper-text">${this._t("overlay_layout_help")}</div>
+            <div class="native-select-wrap">
               <label class="native-select-label">${this._t("overlay_position")}</label>
               <select class="native-select"
                 @change="${(e) => this._fireConfig({ ...this._config, overlay_position: e.target.value })}"
               >
-                <option value="top"    ?selected="${pos === "top"}">${this._t("overlay_pos_top")}</option>
-                <option value="center" ?selected="${pos === "center"}">${this._t("overlay_pos_center")}</option>
-                <option value="bottom" ?selected="${pos === "bottom"}">${this._t("overlay_pos_bottom")}</option>
+                ${[["top-left", "overlay_pos_top_left"], ["top", "overlay_pos_top"], ["top-right", "overlay_pos_top_right"],
+                   ["center", "overlay_pos_center"],
+                   ["bottom-left", "overlay_pos_bottom_left"], ["bottom", "overlay_pos_bottom"], ["bottom-right", "overlay_pos_bottom_right"]].map(([v, k]) => html`
+                  <option value="${v}" ?selected="${pos === v}">${this._t(k)}</option>
+                `)}
               </select>
             </div>
             <ha-input
@@ -8255,7 +8758,8 @@ class AlertTickerCardEditor extends LitElement {
               </div>
               <ha-switch
                 ?checked="${!!cfg.overlay_rotation}"
-                @change="${(e) => this._fireConfig({ ...this._config, overlay_rotation: e.target.checked || undefined })}"
+                @change="${(e) => this._fireConfig({ ...this._config, overlay_rotation: e.target.checked || undefined,
+                  overlay_stack: e.target.checked ? undefined : this._config.overlay_stack })}"
               ></ha-switch>
             </div>
 
@@ -8272,6 +8776,74 @@ class AlertTickerCardEditor extends LitElement {
               ></ha-input>
               <div class="helper-text">${this._t("overlay_rotation_interval_help")}</div>
             ` : ""}
+
+            <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:500">${this._t("overlay_stack")}</div>
+                <div class="helper-text">${this._t("overlay_stack_help")}</div>
+              </div>
+              <ha-switch
+                ?checked="${!!cfg.overlay_stack}"
+                @change="${(e) => this._fireConfig({ ...this._config, overlay_stack: e.target.checked || undefined,
+                  overlay_rotation: e.target.checked ? undefined : this._config.overlay_rotation })}"
+              ></ha-switch>
+            </div>
+            ${cfg.overlay_stack ? html`
+              <ha-input
+                type="number"
+                .label="${this._t("overlay_stack_max")}"
+                .value="${cfg.overlay_stack_max != null ? String(cfg.overlay_stack_max) : "3"}"
+                min="1" max="6" placeholder="3"
+                @change="${(e) => {
+                  const v = parseInt(e.target.value);
+                  this._fireConfig({ ...this._config, overlay_stack_max: (v >= 1 && v <= 6 && v !== 3) ? v : undefined });
+                }}"
+              ></ha-input>
+            ` : ""}
+
+            <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:500">${this._t("overlay_tap_action")}</div>
+                <div class="helper-text">${this._t("overlay_tap_action_help")}</div>
+              </div>
+              <ha-switch
+                ?checked="${!!cfg.overlay_tap_action}"
+                @change="${(e) => this._fireConfig({ ...this._config, overlay_tap_action: e.target.checked || undefined })}"
+              ></ha-switch>
+            </div>
+
+            <div class="section-divider">${this._t("overlay_appearance")}</div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:500">${this._t("overlay_ha_theme")}</div>
+                <div class="helper-text">${this._t("overlay_ha_theme_help")}</div>
+              </div>
+              <ha-switch
+                ?checked="${!!cfg.overlay_ha_theme}"
+                @change="${(e) => this._fireConfig({ ...this._config, overlay_ha_theme: e.target.checked || undefined })}"
+              ></ha-switch>
+            </div>
+            ${[["overlay_width", isToast ? "410" : "520"], ["overlay_height", isToast ? "70" : "auto"], ["overlay_margin", "16"],
+               ["overlay_padding", isToast ? "8 12" : "12 16"], ["overlay_border_radius", "12"]].map(([k, ph]) => html`
+              <ha-input
+                .label="${this._t(k)}"
+                .value="${cfg[k] != null ? String(cfg[k]) : ""}"
+                placeholder="${ph}"
+                @change="${(e) => this._fireConfig({ ...this._config, [k]: String(e.target.value || "").trim() || undefined })}"
+              ></ha-input>
+            `)}
+            <div class="helper-text">${this._t("overlay_size_help")}</div>
+            <ha-input
+              type="number"
+              .label="${this._t("overlay_opacity")}"
+              .value="${cfg.overlay_opacity != null ? String(Math.round(cfg.overlay_opacity > 1 ? cfg.overlay_opacity : cfg.overlay_opacity * 100)) : ""}"
+              min="5" max="100" placeholder="100"
+              @change="${(e) => {
+                const v = parseInt(e.target.value);
+                this._fireConfig({ ...this._config, overlay_opacity: (v >= 5 && v < 100) ? v / 100 : undefined });
+              }}"
+            ></ha-input>
+            <div class="helper-text">${this._t("overlay_opacity_help")}</div>
           </div>
           ` : ""}
         </div>
@@ -9314,6 +9886,23 @@ class AlertTickerCardEditor extends LitElement {
                   </div>
                   <div class="helper-text">${this._t("alert_overlay_help")}</div>
                 </div>
+                ${alert.overlay !== false ? html`
+                  <!-- Banner content (#257): source row and thumbnail -->
+                  <div class="section-divider">🔔 ${this._t("overlay_alert_section")}</div>
+                  ${[["overlay_source_name", "Mediarr · Plex", true], ["overlay_source_icon", "mdi:movie-open-outline", true],
+                     ["overlay_source_logo", "/local/logo.png", true], ["overlay_thumbnail", "{{ state_attr('sensor.x', 'entity_picture') }}", true],
+                     ["overlay_thumbnail_width", "auto", false], ["overlay_thumbnail_height", "54", false]].map(([k, ph, help]) => html`
+                    <div class="form-row">
+                      <ha-input
+                        .label="${this._t(k)}"
+                        .value="${alert[k] != null ? String(alert[k]) : ""}"
+                        placeholder="${ph}"
+                        @change="${(e) => this._updateAlert(index, { [k]: String(e.target.value || "").trim() || undefined })}"
+                      ></ha-input>
+                      ${help ? html`<div class="helper-text">${this._t(k + "_help")}</div>` : ""}
+                    </div>
+                  `)}
+                ` : ""}
                 ` : ""}
                 <!-- Per-alert disable_animation toggle -->
                 <div class="form-row">

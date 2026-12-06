@@ -6,6 +6,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.33] - 2026-12-06
+
+### Added
+
+Everything here is opt-in ([#257](https://github.com/djdevil/AlertTicker-Card/issues/257) asked by [@BMWfan](https://github.com/BMWfan)): with none of these options set the overlay banner looks and behaves as before.
+
+- **Toast layout** — `overlay_layout: toast` turns the overlay banner into a compact dark notification with a colored outline, like the ones on a phone or computer.
+- **Corner positions** — `overlay_position` also takes `top-left`, `top-right`, `bottom-left` and `bottom-right`.
+- **Picture in the banner** — `overlay_thumbnail` on an alert shows a poster, a cover or a snapshot in place of the icon. It takes a URL, a `/local/` path or a template; `overlay_thumbnail_width` / `overlay_thumbnail_height` set its size.
+- **Source row** — `overlay_source_name` with `overlay_source_logo` or `overlay_source_icon` show where the notification comes from, in place of the badge.
+- **Stacking** — `overlay_stack: true` shows one banner per active alert (up to `overlay_stack_max`, default 3) instead of one at a time. Each closes on its own and goes away when its alert clears.
+- **Tap action** — `overlay_tap_action: true`: tapping the banner runs the alert's `tap_action` (navigate, URL, more-info, service call, toggle) and closes it.
+- **Size and look** — `overlay_width`, `overlay_height`, `overlay_margin`, `overlay_padding`, `overlay_border_radius`, `overlay_opacity` and `overlay_ha_theme` (Home Assistant theme colors).
+- All options are in the editor (Overlay tab, and "Overlay banner content" on each alert), in the 14 languages.
+
+### Changed
+
+- A banner fired by a filter alert (`device_class`, `entity_filter`…) now goes away when the entity it was about stops matching, even if other entities of the same alert are still active.
+- With `overlay_position: bottom` the banner slides in from below.
+- Hardening: entity names and states filled into `{name}`, `{state}`, `{device}` and `{area}` in the banner are never run as templates, even when they contain template syntax.
+
+---
+
 ## [1.3.32] - 2026-11-30
 
 ### Fixed

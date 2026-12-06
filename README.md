@@ -164,7 +164,8 @@ A big thank you to **[SmartHomeJunkie](https://www.youtube.com/@SmartHomeJunkie)
 | **Invisible touch zone** | Right-side tap zone shows action buttons on mobile without interfering with `tap_action` |
 | **Vertical layout** | Stack icon on top, message below, centered — all 63 themes |
 | **HA theme adaptation** | `ha_theme: true` adapts colors to any active HA global theme |
-| **Overlay notification** | Global floating banner — fires from any dashboard view, with top / center / bottom position and auto-dismiss |
+| **Overlay notification** | Global floating banner — fires from any dashboard view, at the top, center, bottom or in a corner, with auto-dismiss |
+| **Toast notifications** | **NEW** — `overlay_layout: toast`: compact corner notifications with a picture (poster, cover, snapshot), source name and logo, stacking and tap action |
 | **Clear widget** | Animated clock or weather display (condition + temp + wind + humidity) when no alerts are active |
 | **6 new clear styles** | Clock: `aurora`, `gold`, `matrix` — Weather badge: `stage`, `split`, `cinematic` |
 | **Card border** | Toggle to show the standard HA border around the card — always visible, off by default |
@@ -794,7 +795,7 @@ Enable a global floating banner that fires when a new alert triggers — **visib
 
 ```yaml
 overlay_mode: true
-overlay_position: top     # top | center | bottom
+overlay_position: top     # top | center | bottom | top-left | top-right | bottom-left | bottom-right
 overlay_duration: 8       # seconds before auto-dismiss (0 = manual close only)
 overlay_scale: 1.5        # 1 | 1.5 | 2 | 3 — enlarge for wall displays
 overlay_dismissible: true # false = no ✕ and no auto-hide, stays until the condition clears
@@ -823,6 +824,43 @@ Use `overlay_scale` to enlarge the entire banner for wall-mounted tablets or TVs
 | `3` | Triple size — for TV or kiosk displays |
 
 The max-width grows with the scale while staying within the viewport. Camera snapshot images (if set) also scale proportionally.
+
+#### Toast layout, corners and stacking
+
+The banner can also be a compact notification in a corner of the screen, like the ones on a phone or computer, with a picture and the name of the app it comes from:
+
+![AlertTicker Card toast overlay notification in the top-right corner of a Home Assistant dashboard, with a movie poster thumbnail, source logo and name](images/overlay-toast.png)
+
+![AlertTicker Card stacked toast notifications in the bottom-right corner — critical, warning and resolved alerts shown together](images/overlay-toast-stack.png)
+
+```yaml
+overlay_mode: true
+overlay_layout: toast          # banner (default) | toast
+overlay_position: top-right
+overlay_duration: 0            # stays until closed
+overlay_stack: true            # one notification per active alert, up to overlay_stack_max
+overlay_tap_action: true       # tapping the banner runs the alert's tap_action
+alerts:
+  - entity: sensor.plex_mediarr
+    attribute: data.0.added_at
+    on_change: true
+    message: "{{ (state_attr('sensor.plex_mediarr', 'data') or [{}])[0].get('title', 'New media') }}"
+    secondary_text: Now available on Plex
+    overlay_thumbnail: "{{ (state_attr('sensor.plex_mediarr', 'data') or [{}])[0].get('poster', '') }}"
+    overlay_source_name: Mediarr · Plex
+    overlay_source_logo: /local/mediarr/icon.png
+    tap_action:
+      action: navigate
+      navigation_path: /dashboard-media/medien
+```
+
+- **Title and subtitle** are the alert's `message` and `secondary_text`.
+- **`overlay_thumbnail`** shows a picture in place of the icon: a poster, an album cover, a camera snapshot. It takes a URL, a `/local/...` path or a template that returns one. If the picture can't be loaded, the icon is shown.
+- **`overlay_source_name`** with **`overlay_source_logo`** (an image) or **`overlay_source_icon`** (an `mdi:` icon or an emoji) replace the badge with the name and logo of the source.
+- **`overlay_stack`** shows several notifications at once instead of one at a time. Each one closes on its own, and goes away when its alert clears. It can't be combined with `overlay_rotation`.
+- **`overlay_tap_action`** supports `navigate`, `url`, `more-info`, `call-service` and `toggle`. Dismiss and snooze stay on the card.
+- Size and look: `overlay_width`, `overlay_height` (a minimum), `overlay_margin`, `overlay_padding`, `overlay_border_radius`, `overlay_opacity` and `overlay_ha_theme`. A bare number is pixels. On a narrow screen the notification takes the full width.
+- All of this also works with the classic banner layout: the corners, the picture, the source row, stacking.
 
 Position options:
 | Value | Behavior |
@@ -1314,9 +1352,15 @@ You can **reorder** alerts with ↑ / ↓ buttons.
 | Field | Description |
 |-------|-------------|
 | **Enable overlay** | Toggle the global floating banner notification |
-| **Position** | `Top` / `Center` / `Bottom` — where the banner appears on screen |
+| **Layout** | `Banner (classic)` or `Toast (compact notification)` |
+| **Position** | `Top` / `Center` / `Bottom` and the four corners — where the banner appears on screen |
 | **Duration** | Seconds before auto-dismiss (0 = manual close only) |
 | **Scale** | `1` / `1.5` / `2` / `3` — enlarge the banner for wall displays |
+| **Stack multiple notifications** | One banner per active alert instead of one at a time, with a maximum on screen |
+| **Tap runs the alert's tap action** | Tapping the banner runs the alert's tap action and closes it |
+| **Appearance** | Home Assistant theme colors, width, minimum height, distance from the screen edge, inner padding, corner radius, background opacity |
+
+Each alert also has an **Overlay banner content** section (shown when the overlay is on): source name, source icon or logo, and a thumbnail with its size.
 
 The tab shows an **ON** badge when overlay mode is active.
 
@@ -1391,7 +1435,18 @@ The tab shows an **ON** badge when overlay mode is active.
 | `card_border` | `boolean` | `false` | Show the standard HA border around the card at all times |
 | `severity_border` | `boolean` | `true` | Show the 1px severity-colored border around each alert block. Set `false` to keep badge/icon color coding without the border. Width themeable via `--atc-severity-border-width`. |
 | `overlay_mode` | `boolean` | `false` | Show a floating banner when a new alert triggers — visible from any dashboard view |
-| `overlay_position` | `string` | `top` | Banner position: `top`, `center`, or `bottom` |
+| `overlay_position` | `string` | `top` | Banner position: `top`, `center`, `bottom`, `top-left`, `top-right`, `bottom-left` or `bottom-right` |
+| `overlay_layout` | `string` | `banner` | `toast` = compact dark notification with a colored outline |
+| `overlay_stack` | `boolean` | `false` | Show one banner per active alert instead of one at a time (not together with `overlay_rotation`) |
+| `overlay_stack_max` | `number` | `3` | Most banners on screen when stacking (1–6); the oldest goes first |
+| `overlay_tap_action` | `boolean` | `false` | Tapping the banner runs the alert's `tap_action` (`navigate`, `url`, `more-info`, `call-service`, `toggle`) and closes it |
+| `overlay_width` | `number\|string` | `520` / `410` | Banner width (toast layout: 410). A number is pixels, or a CSS size such as `26rem` |
+| `overlay_height` | `number\|string` | — | Minimum banner height |
+| `overlay_margin` | `number\|string` | `12 16` | Distance from the screen edges (one value, or vertical and horizontal) |
+| `overlay_padding` | `number\|string` | — | Inner padding (one to four values) |
+| `overlay_border_radius` | `number\|string` | `12` | Corner radius |
+| `overlay_opacity` | `number` | `1` | Background opacity, `0.05`–`1` |
+| `overlay_ha_theme` | `boolean` | `false` | Use the card background and text colors of the Home Assistant theme |
 | `overlay_duration` | `number` | `8` | Seconds before auto-dismiss (0 = manual close only) |
 | `overlay_scale` | `number` | `1` | Banner zoom factor: `1`, `1.5`, `2`, or `3` |
 | `overlay_dismissible` | `boolean` | `true` | Set `false` to remove the ✕ button and the auto-hide: the banner stays until the condition clears |
@@ -1436,6 +1491,11 @@ The tab shows an **ON** badge when overlay mode is active.
 | `auto_dismiss_after` | `number` | ❌ | Auto-hide after N seconds. For `on_change`: starts on trigger. For condition alerts: counts from when the condition became true, so it survives page reloads. |
 | `persistent` | `boolean` | `false` | Keep the alert visible after the condition clears, until dismissed with ✕ |
 | `overlay` | `boolean` | `true` | Set `false` to keep this alert out of the overlay banner |
+| `overlay_thumbnail` | `string` | ❌ | Picture shown in the banner in place of the icon: URL, `/local/` path or a template that returns one |
+| `overlay_thumbnail_width` / `overlay_thumbnail_height` | `number\|string` | auto / `54` | Size of the picture |
+| `overlay_source_name` | `string` | ❌ | Source name shown in the banner in place of the badge (templates supported) |
+| `overlay_source_logo` | `string` | ❌ | Small image next to the source name |
+| `overlay_source_icon` | `string` | ❌ | `mdi:` icon or emoji next to the source name (when no logo is set) |
 | `disable_animation` | `boolean` | `false` | Stop the ambient animations for this alert only |
 | `time_range` | `object` | ❌ | `{from: "HH:MM", to: "HH:MM"}` — restrict to a time window (midnight crossing supported) |
 | `visible_to` | `string\|list` | ❌ | `admin`, `non_admin`, a display-name string, or a list of names |

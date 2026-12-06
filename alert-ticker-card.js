@@ -1,5 +1,5 @@
 /**
- * AlertTicker Card v1.3.32
+ * AlertTicker Card v1.3.33
  * A Home Assistant custom Lovelace card to display alerts based on entity states.
  * Supports 50 visual themes with per-alert theme assignment, priority ordering,
  * fold animation cycling, snooze, numeric conditions, attribute triggers,
@@ -41,7 +41,7 @@ const css = LitElement.prototype.css ?? ((strings, ...values) => {
 // ---------------------------------------------------------------------------
 // Card version — declared early so getConfigElement() can reference it
 // ---------------------------------------------------------------------------
-const CARD_VERSION = "1.3.32";
+const CARD_VERSION = "1.3.33";
 
 // ---------------------------------------------------------------------------
 // Google Cast compatibility (#171)
@@ -989,7 +989,6 @@ const _ATC_OVERLAY = (() => {
   // ── DOM helpers ────────────────────────────────────────────────────────────
   let _root  = null;
   let _style = null;
-  let _autoTimer = null;
 
   function _ensureStyle() {
     if (_style) return;
@@ -997,16 +996,16 @@ const _ATC_OVERLAY = (() => {
     _style.textContent = `
       #atc-overlay-root {
         position: fixed; left: 0; right: 0; z-index: 999999;
-        pointer-events: none; padding: 12px 16px;
+        pointer-events: none; padding: var(--atc-ov-my, 12px) var(--atc-ov-mx, 16px);
         display: flex; flex-direction: column; gap: 8px;
         box-sizing: border-box;
       }
       #atc-overlay-root {
-        padding-left: calc(16px + env(safe-area-inset-left, 0px));
-        padding-right: calc(16px + env(safe-area-inset-right, 0px));
+        padding-left: calc(var(--atc-ov-mx, 16px) + env(safe-area-inset-left, 0px));
+        padding-right: calc(var(--atc-ov-mx, 16px) + env(safe-area-inset-right, 0px));
       }
-      #atc-overlay-root.atc-ov-top    { top: 0; padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
-      #atc-overlay-root.atc-ov-bottom { bottom: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+      #atc-overlay-root.atc-ov-top    { top: 0; padding-top: calc(var(--atc-ov-my, 12px) + env(safe-area-inset-top, 0px)); }
+      #atc-overlay-root.atc-ov-bottom { bottom: 0; padding-bottom: calc(var(--atc-ov-my, 12px) + env(safe-area-inset-bottom, 0px)); }
       #atc-overlay-root.atc-ov-center { top: 50%; transform: translateY(-50%); }
       .atc-ov-toast {
         pointer-events: auto; position: relative;
@@ -1019,13 +1018,35 @@ const _ATC_OVERLAY = (() => {
         backdrop-filter: blur(6px);
         animation: atc-ov-slidein .3s cubic-bezier(.22,1,.36,1);
         overflow: hidden;
+        background: var(--atc-ov-bg, #1565c0);
+        border-left: 4px solid var(--atc-ov-accent, #40c4ff);
       }
-      .atc-ov-toast.atc-ov-critical { background: linear-gradient(135deg,#b71c1c,#c62828); border-left: 4px solid #ff5252; }
-      .atc-ov-toast.atc-ov-warning  { background: linear-gradient(135deg,#e65100,#ef6c00); border-left: 4px solid #ffab40; }
-      .atc-ov-toast.atc-ov-info     { background: linear-gradient(135deg,#0d47a1,#1565c0); border-left: 4px solid #40c4ff; }
-      .atc-ov-toast.atc-ov-ok       { background: linear-gradient(135deg,#1b5e20,#2e7d32); border-left: 4px solid #69f0ae; }
-      .atc-ov-toast.atc-ov-style    { background: linear-gradient(135deg,#4a148c,#6a1b9a); border-left: 4px solid #ea80fc; }
-      .atc-ov-toast.atc-ov-timer    { background: linear-gradient(135deg,#006064,#00838f); border-left: 4px solid #18ffff; }
+      /* #257: corner positions — the banner hugs the left or right edge */
+      #atc-overlay-root.atc-ov-bottom .atc-ov-toast { --atc-ov-from: translateY(18px); }
+      #atc-overlay-root.atc-ov-left  .atc-ov-toast { margin-left: 0; margin-right: auto; --atc-ov-from: translateX(-18px); }
+      #atc-overlay-root.atc-ov-right .atc-ov-toast { margin-left: auto; margin-right: 0; --atc-ov-from: translateX(18px); }
+      .atc-ov-toast.atc-ov-critical { --atc-ov-bg: linear-gradient(135deg,#b71c1c,#c62828); --atc-ov-accent: #ff5252; }
+      .atc-ov-toast.atc-ov-warning  { --atc-ov-bg: linear-gradient(135deg,#e65100,#ef6c00); --atc-ov-accent: #ffab40; }
+      .atc-ov-toast.atc-ov-info     { --atc-ov-bg: linear-gradient(135deg,#0d47a1,#1565c0); --atc-ov-accent: #40c4ff; }
+      .atc-ov-toast.atc-ov-ok       { --atc-ov-bg: linear-gradient(135deg,#1b5e20,#2e7d32); --atc-ov-accent: #69f0ae; }
+      .atc-ov-toast.atc-ov-style    { --atc-ov-bg: linear-gradient(135deg,#4a148c,#6a1b9a); --atc-ov-accent: #ea80fc; }
+      .atc-ov-toast.atc-ov-timer    { --atc-ov-bg: linear-gradient(135deg,#006064,#00838f); --atc-ov-accent: #18ffff; }
+      .atc-ov-toast.atc-ov-tap { cursor: pointer; }
+      /* #257: thumbnail (poster, cover, snapshot) in place of the icon */
+      .atc-ov-thumb {
+        flex-shrink: 0; display: block; width: auto; max-width: 50%;
+        height: calc(54px * var(--atc-ov-scale, 1));
+        object-fit: cover; border-radius: 6px;
+      }
+      /* #257: source row (logo or icon + name) in place of the badge */
+      .atc-ov-source {
+        display: flex; align-items: center; gap: 6px; min-width: 0;
+        font-size: .86em; opacity: .8; margin-bottom: 2px;
+      }
+      .atc-ov-source-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .atc-ov-source-logo { width: 1.35em; height: 1.35em; object-fit: contain; border-radius: 3px; flex-shrink: 0; }
+      .atc-ov-source-icon { flex-shrink: 0; line-height: 1; }
+      .atc-ov-source-icon ha-icon { --mdc-icon-size: 1.35em; display: block; }
       .atc-ov-icon  { font-size: 26px; flex-shrink: 0; line-height: 1; }
       .atc-ov-icon ha-icon { --mdc-icon-size: 26px; display: block; }
       .atc-ov-body  { flex: 1; min-width: 0; }
@@ -1050,8 +1071,8 @@ const _ATC_OVERLAY = (() => {
         animation: atc-ov-shrink linear forwards;
       }
       @keyframes atc-ov-slidein {
-        from { opacity: 0; transform: translateY(-18px); }
-        to   { opacity: 1; transform: translateY(0); }
+        from { opacity: 0; transform: var(--atc-ov-from, translateY(-18px)); }
+        to   { opacity: 1; transform: none; }
       }
       .atc-ov-center .atc-ov-toast {
         animation: atc-ov-popin .3s cubic-bezier(.22,1,.36,1);
@@ -1103,24 +1124,132 @@ const _ATC_OVERLAY = (() => {
         0%,100% { box-shadow: 0 4px 24px rgba(0,0,0,.45); }
         50%      { box-shadow: 0 4px 28px rgba(0,0,0,.5), 0 0 16px 5px rgba(24,255,255,.3); }
       }
+
+      /* #257: toast layout — compact dark notification with an accent outline */
+      #atc-overlay-root .atc-ov-toast.atc-ov-l-toast {
+        --atc-ov-bg: rgb(22, 24, 30);
+        max-width: 410px; min-height: 70px; padding: 8px 12px;
+        border: 1px solid color-mix(in srgb, var(--atc-ov-accent, #40c4ff) 75%, transparent);
+        box-shadow: 0 6px 24px rgba(0,0,0,.5), 0 0 14px color-mix(in srgb, var(--atc-ov-accent, #40c4ff) 35%, transparent);
+        animation: atc-ov-slidein .3s cubic-bezier(.22,1,.36,1);
+      }
+      #atc-overlay-root.atc-ov-center .atc-ov-toast.atc-ov-l-toast {
+        animation: atc-ov-popin .3s cubic-bezier(.22,1,.36,1);
+      }
+      .atc-ov-l-toast .atc-ov-msg {
+        font-weight: 600; font-size: 1.07em;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      /* em sizes: the small lines follow overlay_scale too */
+      .atc-ov-l-toast .atc-ov-secondary { color: var(--atc-ov-accent, #40c4ff); opacity: 1; font-size: .86em; }
+      .atc-ov-l-toast .atc-ov-badge { font-size: .72em; }
+      /* #257: Home Assistant theme colors */
+      #atc-overlay-root .atc-ov-toast.atc-ov-hatheme {
+        --atc-ov-bg: var(--card-background-color, #1c1c1f);
+        color: var(--primary-text-color, #e1e1e1);
+        border: 1px solid var(--divider-color, rgba(127,127,127,.3));
+        border-left: 4px solid var(--atc-ov-accent, #40c4ff);
+      }
+      #atc-overlay-root .atc-ov-toast.atc-ov-hatheme.atc-ov-l-toast {
+        border: 1px solid color-mix(in srgb, var(--atc-ov-accent, #40c4ff) 75%, transparent);
+      }
+      .atc-ov-hatheme .atc-ov-close { color: var(--secondary-text-color, #9b9b9b); }
+      .atc-ov-hatheme .atc-ov-close:hover { color: var(--primary-text-color, #e1e1e1); }
+      .atc-ov-hatheme .atc-ov-counter { color: inherit; background: rgba(127,127,127,.2); }
+      .atc-ov-hatheme .atc-ov-bar { background: var(--atc-ov-accent, #40c4ff); }
+      /* #257: background opacity — the background moves to a layer of its own */
+      #atc-overlay-root .atc-ov-toast.atc-ov-alpha { background: none; isolation: isolate; }
+      #atc-overlay-root .atc-ov-toast.atc-ov-alpha::before {
+        content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+        background: var(--atc-ov-bg, #1565c0); opacity: var(--atc-ov-alpha, 1); border-radius: inherit;
+      }
     `;
     document.head.appendChild(_style);
   }
 
-  function _ensureRoot(pos) {
+  // #257: sizes given by the user — a bare number is pixels, otherwise a plain CSS length.
+  function _ovLen(v) {
+    if (v == null || v === "") return null;
+    const t = String(v).trim();
+    if (/^\d+(\.\d+)?$/.test(t)) return t + "px";
+    return /^\d+(\.\d+)?(px|rem|em|vw|vh|%)$/.test(t) ? t : null;
+  }
+  // One to four lengths ("8px 12px"), for padding and margin.
+  function _ovLens(v) {
+    if (v == null || v === "") return null;
+    const parts = String(v).trim().split(/\s+/).map(_ovLen);
+    return parts.length <= 4 && parts.every(Boolean) ? parts : null;
+  }
+  // "top-right" → { v: "top", h: "right" }; plain top / center / bottom keep h empty.
+  function _ovPos(pos) {
+    const t = String(pos || "top").toLowerCase();
+    const v = t.startsWith("bottom") ? "bottom" : t.startsWith("center") ? "center" : "top";
+    const h = t.endsWith("left") ? "left" : t.endsWith("right") ? "right" : "";
+    return { v, h };
+  }
+
+  function _ensureRoot(cfg) {
     if (!_root) {
       _root = document.createElement("div");
       _root.id = "atc-overlay-root";
       document.body.appendChild(_root);
     }
-    _root.className = `atc-ov-${pos === "bottom" ? "bottom" : pos === "center" ? "center" : "top"}`;
+    const { v, h } = _ovPos(cfg?.overlay_position);
+    _root.className = `atc-ov-${v}` + (h ? ` atc-ov-${h}` : "");
+    const m = _ovLens(cfg?.overlay_margin);
+    if (m) {
+      _root.style.setProperty("--atc-ov-my", m[0]);
+      _root.style.setProperty("--atc-ov-mx", m[1] || m[0]);
+    } else {
+      _root.style.removeProperty("--atc-ov-my");
+      _root.style.removeProperty("--atc-ov-mx");
+    }
+    return v;
   }
 
-  function _paint(icon, cat, badge, msg, cfg, theme, secondary, cameraUrl, cameraLive, camHass, camState, counterText) {
+  // Toasts on screen: key → { el, timer, cardId, alertIdx, rotation }. Without
+  // overlay_stack there is one at a time, as before #257.
+  const _toasts = new Map();
+
+  // displaced = pushed out by a newer banner (single slot, or the stack limit), as
+  // opposed to closed, timed out or no longer active.
+  function _removeToast(key, displaced) {
+    const e = _toasts.get(key);
+    if (!e) return;
+    clearTimeout(e.timer);
+    try {
+      // Remove live stream element first so its disconnectedCallback fires and stops audio
+      const stream = e.el.querySelector("ha-camera-stream");
+      if (stream) stream.remove();
+      e.el.remove();
+    } catch (_) {}
+    _toasts.delete(key);
+    // A rotation whose banner is not on screen (closed, or pushed out earlier by another
+    // card's banner) ends here, and the next tick starts it again if its alerts are still
+    // active. Being pushed out doesn't end it: the newer banner keeps the slot until it goes.
+    if (!displaced && _rotation && !_toasts.has("rot:" + _rotation.cardId)) _stopRotation();
+    if (_currentWatcherAlert && _currentWatcherAlert.id === e.cardId && _currentWatcherAlert.alertIdx === e.alertIdx) _currentWatcherAlert = null;
+    if (!_toasts.size && _root) _root.style.display = "none";
+  }
+
+  // Closed by the user or by its timer.
+  function _closeToast(key) { _removeToast(key); }
+
+  // Take down everything a card has on screen (it became visible, switched the overlay off, went away).
+  function _hideCard(id) {
+    for (const [k, e] of [..._toasts]) if (e.cardId === id) _removeToast(k);
+    if (_rotation?.cardId === id) _stopRotation();
+    if (_currentWatcherAlert?.id === id) _currentWatcherAlert = null;
+  }
+
+  function _paint(icon, cat, badge, msg, cfg, theme, secondary, cameraUrl, cameraLive, camHass, camState, counterText, extra) {
     _ensureStyle();
-    _ensureRoot(cfg.overlay_position);
-    clearTimeout(_autoTimer);
-    _root.innerHTML = "";
+    const vPos = _ensureRoot(cfg);
+    const x = extra || {};
+    const key = x.key || "_single";
+    const stack = !!cfg.overlay_stack;
+    // Without stacking this banner takes the single slot; banners of a card that stacks stay.
+    if (!stack) { for (const [k, e] of [..._toasts]) if (k !== key && !e.stack) _removeToast(k, true); }
     const duration = cfg.overlay_duration != null ? Number(cfg.overlay_duration) : 8;
     // #221: when the user wants the banner to stay (e.g. dashboards shared with
     // casual users), suppress BOTH the close button and the auto-hide timer.
@@ -1129,10 +1258,17 @@ const _ATC_OVERLAY = (() => {
     const themeMeta = THEME_META[theme] || {};
     const themeColor = themeMeta.color || null;
     const themeBg    = themeMeta.bg    || null;
+    const isToast = cfg.overlay_layout === "toast";
+    const haTheme = !!cfg.overlay_ha_theme;
+    let alpha = parseFloat(cfg.overlay_opacity);
+    if (alpha > 1) alpha = alpha / 100; // 80 is read as 80%
+    alpha = isNaN(alpha) ? 1 : Math.min(1, Math.max(0.05, alpha));
     const toast    = document.createElement("div");
-    toast.className = `atc-ov-toast atc-ov-${safeCat}`;
-    if (themeBg)    toast.style.background    = themeBg;
-    if (themeColor) toast.style.borderLeftColor = themeColor;
+    toast.className = `atc-ov-toast atc-ov-${safeCat}` + (isToast ? " atc-ov-l-toast" : "") +
+      (haTheme ? " atc-ov-hatheme" : "") + (alpha < 1 ? " atc-ov-alpha" : "");
+    if (themeBg && !isToast && !haTheme) toast.style.setProperty("--atc-ov-bg", themeBg);
+    if (themeColor) toast.style.setProperty("--atc-ov-accent", themeColor);
+    if (alpha < 1) toast.style.setProperty("--atc-ov-alpha", String(alpha));
     const showBar = dismissible && duration > 0;
     // Built from DOM nodes + textContent, never innerHTML: msg / secondary / badge
     // carry entity state and friendly names, which third parties can write (e.g.
@@ -1153,9 +1289,43 @@ const _ATC_OVERLAY = (() => {
     } else {
       iconEl.textContent = icon != null ? String(icon) : "";
     }
-    toast.appendChild(iconEl);
+    if (x.thumb) {
+      // #257: a picture in place of the icon; the icon comes back if it can't be loaded
+      const thumb = document.createElement("img");
+      thumb.className = "atc-ov-thumb";
+      thumb.alt = "";
+      if (x.thumbW) { thumb.style.width = x.thumbW; thumb.style.height = x.thumbH || "auto"; }
+      else if (x.thumbH) thumb.style.height = x.thumbH;
+      thumb.onerror = () => { try { thumb.replaceWith(iconEl); } catch (_) {} };
+      thumb.src = x.thumb;
+      toast.appendChild(thumb);
+    } else {
+      toast.appendChild(iconEl);
+    }
     const body = el("div", "atc-ov-body");
-    if (badge) body.appendChild(el("div", "atc-ov-badge", badge));
+    if (x.srcName || x.srcLogo || x.srcIcon) {
+      // #257: source row in place of the badge
+      const row = el("div", "atc-ov-source");
+      if (x.srcLogo) {
+        const logo = document.createElement("img");
+        logo.className = "atc-ov-source-logo";
+        logo.alt = "";
+        logo.onerror = () => logo.remove();
+        logo.src = x.srcLogo;
+        row.appendChild(logo);
+      } else if (x.srcIcon) {
+        const si = el("span", "atc-ov-source-icon");
+        if (/^[\w-]+:/.test(x.srcIcon)) {
+          const ha = document.createElement("ha-icon");
+          ha.icon = x.srcIcon;
+          si.appendChild(ha);
+        } else si.textContent = x.srcIcon;
+        row.appendChild(si);
+      }
+      const name = x.srcName || badge;
+      if (name) row.appendChild(el("span", "atc-ov-source-name", name));
+      body.appendChild(row);
+    } else if (badge) body.appendChild(el("div", "atc-ov-badge", badge));
     body.appendChild(el("div", "atc-ov-msg", msg ?? ""));
     if (secondary) body.appendChild(el("div", "atc-ov-secondary", secondary));
     toast.appendChild(body);
@@ -1163,8 +1333,17 @@ const _ATC_OVERLAY = (() => {
     if (dismissible) {
       const closeBtn = el("button", "atc-ov-close", "✕");
       closeBtn.title = "Dismiss";
-      closeBtn.addEventListener("click", e => { e.stopPropagation(); _hide(); });
+      closeBtn.addEventListener("click", e => { e.stopPropagation(); _closeToast(key); });
       toast.appendChild(closeBtn);
+    }
+    if (x.tap) {
+      // #257: tapping the banner runs the alert's tap action, then closes it
+      toast.classList.add("atc-ov-tap");
+      toast.addEventListener("click", () => {
+        let done = true;
+        try { done = x.tap() !== false; } catch (_) {}
+        if (done) _closeToast(key); // a cancelled confirmation leaves the banner up
+      });
     }
     if (showBar) {
       const bar = el("div", "atc-ov-bar");
@@ -1183,19 +1362,19 @@ const _ATC_OVERLAY = (() => {
       toast.insertBefore(header, bar || null);
     }
     const scale = parseFloat(cfg.overlay_scale) || 1;
+    const baseW = isToast ? 410 : 520;
+    const widthCss = _ovLen(cfg.overlay_width);
     if (scale !== 1) {
+      toast.style.setProperty("--atc-ov-scale", String(scale));
       toast.style.fontSize     = (14 * scale) + 'px';
-      toast.style.padding      = `${12 * scale}px ${16 * scale}px`;
+      toast.style.padding      = isToast ? `${8 * scale}px ${12 * scale}px` : `${12 * scale}px ${16 * scale}px`;
       toast.style.gap          = (12 * scale) + 'px';
       toast.style.borderRadius = (12 * scale) + 'px';
-      toast.style.maxWidth     = Math.min(520 * scale, window.innerWidth - 24) + 'px';
+      if (!widthCss) toast.style.maxWidth = Math.min(baseW * scale, window.innerWidth - 24) + 'px';
       toast.style.overflow     = 'visible';
-      const iconEl = toast.querySelector('.atc-ov-icon');
-      if (iconEl) {
-        iconEl.style.fontSize = (26 * scale) + 'px';
-        const haIcon = iconEl.querySelector('ha-icon');
-        if (haIcon) haIcon.style.setProperty('--mdc-icon-size', (26 * scale) + 'px');
-      }
+      iconEl.style.fontSize = (26 * scale) + 'px';
+      const haIcon = iconEl.querySelector('ha-icon');
+      if (haIcon) haIcon.style.setProperty('--mdc-icon-size', (26 * scale) + 'px');
       const closeEl = toast.querySelector('.atc-ov-close');
       if (closeEl) closeEl.style.fontSize = (18 * scale) + 'px';
       const counterEl = toast.querySelector('.atc-ov-counter');
@@ -1204,6 +1383,14 @@ const _ATC_OVERLAY = (() => {
         counterEl.style.padding = `${3 * scale}px ${8 * scale}px`;
       }
     }
+    // #257: custom size and shape — explicit values win over the scaled defaults
+    if (widthCss) toast.style.maxWidth = scale !== 1 ? `min(calc(${widthCss} * ${scale}), calc(100vw - 24px))` : widthCss;
+    const heightCss = _ovLen(cfg.overlay_height);
+    if (heightCss) toast.style.minHeight = heightCss;
+    const padCss = _ovLens(cfg.overlay_padding);
+    if (padCss) toast.style.padding = padCss.join(" ");
+    const radiusCss = _ovLen(cfg.overlay_border_radius);
+    if (radiusCss) toast.style.borderRadius = radiusCss;
     // Add camera (snapshot or live stream) AFTER scale so dimensions are proportional
     if (cameraLive && camHass && camState) {
       const bar = toast.querySelector(".atc-ov-bar");
@@ -1239,21 +1426,40 @@ const _ATC_OVERLAY = (() => {
       toast.insertBefore(wrapper, bar || null);
     }
     _root.style.display = "";
-    _root.appendChild(toast);
-    if (duration > 0) _autoTimer = setTimeout(_hide, duration * 1000);
+    // Same alert again (rotation step, refreshed content): swap in place so a stack doesn't jump.
+    const prev = _toasts.get(key);
+    if (prev) {
+      clearTimeout(prev.timer);
+      try {
+        const stream = prev.el.querySelector("ha-camera-stream");
+        if (stream) stream.remove();
+        prev.el.replaceWith(toast);
+      } catch (_) { _root.appendChild(toast); }
+      _toasts.delete(key);
+    } else if (stack && vPos === "top") {
+      _root.insertBefore(toast, _root.firstChild); // newest next to the screen edge
+    } else {
+      _root.appendChild(toast);
+    }
+    _toasts.set(key, {
+      el: toast, cardId: x.cardId ?? null, alertIdx: x.alertIdx ?? null, rotation: !!x.rotation, stack,
+      timer: duration > 0 ? setTimeout(() => _closeToast(key), duration * 1000) : null,
+    });
+    if (stack) {
+      const max = Math.min(6, Math.max(1, parseInt(cfg.overlay_stack_max, 10) || 3));
+      for (const k of [..._toasts.keys()]) {
+        if (_toasts.size <= max) break;
+        if (k !== key) _removeToast(k, true); // oldest first
+      }
+    }
   }
 
   function _hide() {
     _currentWatcherAlert = null;
     _stopRotation();
     try {
-      clearTimeout(_autoTimer);
-      if (_root) {
-        // Remove live stream element before hiding so its disconnectedCallback fires and stops audio
-        const stream = _root.querySelector("ha-camera-stream");
-        if (stream) stream.remove();
-        _root.style.display = "none";
-      }
+      for (const k of [..._toasts.keys()]) _removeToast(k);
+      if (_root) _root.style.display = "none";
     } catch (_) {}
   }
 
@@ -1266,7 +1472,8 @@ const _ATC_OVERLAY = (() => {
     if (!it) return;
     const counter = r.items.length > 1 ? `${r.idx + 1}/${r.items.length}` : "";
     _paint(it.icon, it.cat, it.badge, it.msg, it.cfg, it.theme, it.secondary,
-           it.cameraUrl, it.cameraLive, it.camHass, it.camState, counter);
+           it.cameraUrl, it.cameraLive, it.camHass, it.camState, counter,
+           { ...it.extra, key: "rot:" + r.cardId, cardId: r.cardId, alertIdx: -1, rotation: true });
   }
 
   function _startRotation(cardId, items, cfg) {
@@ -1296,7 +1503,12 @@ const _ATC_OVERLAY = (() => {
     const oldKeys = _rotation.items.map(i => i.dedupeKey).join("|");
     const newKeys = items.map(i => i.dedupeKey).join("|");
     if (oldKeys === newKeys) {
+      const sig = (it) => it?.extra ? [it.extra.thumb, it.extra.srcName, it.extra.srcLogo].join("|") : "";
+      const changed = items.length === 1 && sig(items[0]) !== sig(_rotation.items[0]);
       _rotation.items = items; // refresh content (updated msg etc.)
+      // A single item has no interval to repaint it: do it when its server-rendered
+      // picture or source name comes in (#257).
+      if (changed) _paintRotationCurrent();
       return true;
     }
     return false;
@@ -1522,6 +1734,10 @@ const _ATC_OVERLAY = (() => {
     return true;
   }
 
+  // Entity states and names are filled into text that may be rendered as a template:
+  // strip template delimiters so what an entity says is never run as one.
+  const _ovSafe = (v) => String(v ?? "").replace(/\{\{|\}\}|\{%|%\}/g, "");
+
   function _resolveMsg(hass, a) {
     let msg = a.message || "";
     const es = a.entity ? hass.states[a.entity] : null;
@@ -1533,11 +1749,11 @@ const _ATC_OVERLAY = (() => {
     const areaName   = areaId ? (hass.areas?.[areaId]?.name || "") : "";
     // Resolve {placeholders} first so _evalTemplate sees real entity IDs
     msg = msg
-      .replace(/\{state\}/g,  es ? _ovFmtState(hass, es, null) : "")
-      .replace(/\{name\}/g,   es?.attributes?.friendly_name || a.entity || "")
-      .replace(/\{entity\}/g, a.entity || "")
-      .replace(/\{device\}/g, deviceName)
-      .replace(/\{area\}/g,   areaName)
+      .replace(/\{state\}/g,  () => _ovSafe(es ? _ovFmtState(hass, es, null) : ""))
+      .replace(/\{name\}/g,   () => _ovSafe(es?.attributes?.friendly_name || a.entity || ""))
+      .replace(/\{entity\}/g, () => a.entity || "")
+      .replace(/\{device\}/g, () => _ovSafe(deviceName))
+      .replace(/\{area\}/g,   () => _ovSafe(areaName))
       .replace(/\{timer\}/g,  "");
     // Try to evaluate supported {{ }} template patterns directly from hass.states
     const evaluated = _evalTemplate(hass, msg);
@@ -1587,11 +1803,11 @@ const _ATC_OVERLAY = (() => {
     const areaId     = entityEntry?.area_id || dev?.area_id || null;
     const areaName   = areaId ? (hass.areas?.[areaId]?.name || "") : "";
     return raw
-      .replace(/\{state\}/g,  es ? _ovFmtState(hass, es, null) : "")
-      .replace(/\{name\}/g,   es?.attributes?.friendly_name || a.entity || "")
-      .replace(/\{entity\}/g, a.entity || "")
-      .replace(/\{device\}/g, deviceName)
-      .replace(/\{area\}/g,   areaName)
+      .replace(/\{state\}/g,  () => _ovSafe(es ? _ovFmtState(hass, es, null) : ""))
+      .replace(/\{name\}/g,   () => _ovSafe(es?.attributes?.friendly_name || a.entity || ""))
+      .replace(/\{entity\}/g, () => a.entity || "")
+      .replace(/\{device\}/g, () => _ovSafe(deviceName))
+      .replace(/\{area\}/g,   () => _ovSafe(areaName))
       .replace(/\{timer\}/g,  "");
   }
 
@@ -1607,6 +1823,11 @@ const _ATC_OVERLAY = (() => {
     const quick = _evalTemplate(hass, tpl);
     if (quick !== null) return Promise.resolve(quick.replace(/\s+/g, " ").trim() || fallback);
     // Complex template — render server-side via WebSocket
+    return _renderTplWs(hass, tpl, fallback);
+  }
+
+  // One-shot server-side render of a template; resolves to the fallback on error or timeout.
+  function _renderTplWs(hass, tpl, fallback) {
     return new Promise((resolve) => {
       let done = false;
       const finish = (val) => { if (!done) { done = true; resolve(val || fallback); } };
@@ -1617,7 +1838,7 @@ const _ATC_OVERLAY = (() => {
           (result) => {
             clearTimeout(timer);
             try { unsubFn?.(); } catch (_) {}
-            finish((result.result ?? "").replace(/\s+/g, " ").trim());
+            finish(String(result.result ?? "").replace(/\s+/g, " ").trim());
           },
           { type: "render_template", template: tpl, variables: {}, strict: false }
         ).then(u => {
@@ -1627,6 +1848,130 @@ const _ATC_OVERLAY = (() => {
         }).catch(() => finish(fallback));
       } catch (_) { finish(fallback); }
     });
+  }
+
+  // A banner whose text had to wait for the server is still wanted only if its card
+  // is still registered, still has the overlay on and is still off screen.
+  function _ovStillWanted(id) {
+    const r = _regs.get(id);
+    return !!r && !!r.config?.overlay_mode && !(r.element && (r.element._mounted || r.element.isConnected));
+  }
+
+  // ── #257: per-alert banner extras (thumbnail, source row, tap action) ──────
+  // A text field that may hold {placeholders} and templates. Unlike the message it
+  // has no fallback text: an unresolved template gives "".
+  // Whether a field is a template is decided on what the user wrote, before the
+  // placeholders are filled in: text coming from an entity is never run as a template.
+  function _ovText(hass, a, raw, eid) {
+    if (raw == null || raw === "") return Promise.resolve("");
+    raw = String(raw);
+    const tpl = _resolvePlaceholders(hass, eid ? { ...a, entity: eid } : a, raw);
+    if (!raw.includes("{{") && !raw.includes("{%")) return Promise.resolve(tpl.trim());
+    const quick = _evalTemplate(hass, tpl);
+    if (quick !== null) return Promise.resolve(quick.trim());
+    return _renderTplWs(hass, tpl, "");
+  }
+  // Same, without waiting (rotation builds its items on every tick): a complex
+  // template shows up once the server has rendered it, and is asked again at most
+  // every 30 s.
+  const _ovTplCache = new Map(); // filled-in template → { v, at }
+  function _ovTextSync(hass, a, raw) {
+    if (raw == null || raw === "") return "";
+    raw = String(raw);
+    const tpl = _resolvePlaceholders(hass, a, raw);
+    if (!raw.includes("{{") && !raw.includes("{%")) return tpl.trim();
+    const quick = _evalTemplate(hass, tpl);
+    if (quick !== null) return quick.trim();
+    const hit = _ovTplCache.get(tpl);
+    if (!hit || Date.now() - hit.at > 30000) {
+      if (_ovTplCache.size > 200) _ovTplCache.clear();
+      _ovTplCache.set(tpl, { v: hit?.v || "", at: Date.now() }); // one request at a time
+      _renderTplWs(hass, tpl, "").then(v => {
+        const cur = _ovTplCache.get(tpl);
+        if (cur && v) cur.v = v; // a timeout keeps the last good value
+      });
+    }
+    return _ovTplCache.get(tpl)?.v || "";
+  }
+  // Only http(s) links and paths on this site are used as images.
+  function _ovImgUrl(v) {
+    const t = String(v || "").trim();
+    return /^(https?:\/\/|\/(?![\/\\]))\S+$/i.test(t) ? t : "";
+  }
+  function _ovExtraStatic(cfg, a, eid) {
+    return {
+      thumbW: _ovLen(a.overlay_thumbnail_width),
+      thumbH: _ovLen(a.overlay_thumbnail_height),
+      srcIcon: a.overlay_source_icon ? String(a.overlay_source_icon) : "",
+      tap: _ovTapFn(cfg, a, eid),
+    };
+  }
+  function _ovExtraAsync(hass, cfg, a, eid) {
+    return Promise.all([
+      _ovText(hass, a, a.overlay_thumbnail, eid),
+      _ovText(hass, a, a.overlay_source_name, eid),
+      _ovText(hass, a, a.overlay_source_logo, eid),
+    ]).then(([thumb, srcName, srcLogo]) => ({
+      ..._ovExtraStatic(cfg, a, eid), thumb: _ovImgUrl(thumb), srcName, srcLogo: _ovImgUrl(srcLogo),
+    })).catch(() => _ovExtraStatic(cfg, a, eid));
+  }
+  function _ovExtraSync(hass, cfg, a) {
+    return {
+      ..._ovExtraStatic(cfg, a, null),
+      thumb: _ovImgUrl(_ovTextSync(hass, a, a.overlay_thumbnail)),
+      srcName: _ovTextSync(hass, a, a.overlay_source_name),
+      srcLogo: _ovImgUrl(_ovTextSync(hass, a, a.overlay_source_logo)),
+    };
+  }
+  // overlay_tap_action: the banner runs the alert's own tap_action. Only the actions
+  // that make sense away from the card; dismiss and snooze stay on the card.
+  function _ovTapFn(cfg, a, eid) {
+    if (!cfg?.overlay_tap_action) return null;
+    const t = a.tap_action;
+    if (!t || !["navigate", "url", "more-info", "call-service", "toggle"].includes(t.action)) return null;
+    return () => _ovRunAction(t, eid || a.entity);
+  }
+  function _ovRunAction(t, entityId) {
+    const hass = _getHass();
+    if (t.confirmation) {
+      const conf = t.confirmation;
+      const isObj = typeof conf === "object";
+      const exempt = isObj && Array.isArray(conf.exemptions) && conf.exemptions.some(e => e && e.user === hass?.user?.id);
+      if (!exempt && !window.confirm((isObj && conf.text) || "Are you sure you want to execute this action?")) return false;
+    }
+    switch (t.action) {
+      case "navigate": {
+        if (!t.navigation_path) return;
+        let navPath = t.navigation_path;
+        if (hass && (navPath.includes("{{") || navPath.includes("{%"))) navPath = _evalTemplate(hass, navPath) ?? navPath;
+        window.history.pushState(null, "", navPath);
+        window.dispatchEvent(new CustomEvent("location-changed", { bubbles: true, composed: true }));
+        break;
+      }
+      case "url":
+        if (t.url_path) window.open(t.url_path, "_blank", "noopener");
+        break;
+      case "more-info": {
+        const id = t.entity || t.entity_id || entityId;
+        const ha = document.querySelector("home-assistant");
+        if (id && ha) ha.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: id } }));
+        break;
+      }
+      case "call-service": {
+        const dot = (t.service || "").indexOf(".");
+        if (dot < 1 || !hass) return;
+        try { hass.callService(t.service.slice(0, dot), t.service.slice(dot + 1), t.service_data || {}, t.target || {}); }
+        catch (e) { console.error("AlertTicker: callService error", e); }
+        break;
+      }
+      case "toggle": {
+        const id = t.entity || entityId;
+        if (!id || !hass) return;
+        try { hass.callService("homeassistant", "toggle", { entity_id: id }); }
+        catch (e) { console.error("AlertTicker: toggle error", e); }
+        break;
+      }
+    }
   }
 
   function _tick() {
@@ -1697,8 +2042,11 @@ const _ATC_OVERLAY = (() => {
         // restart it from index 0, producing the "only first alert, flashing"
         // symptom reported in #229 by @ThomDyson.
         const isRotatingThisCard = _rotation && _rotation.cardId === id;
-        if (!isRotatingThisCard && _currentWatcherAlert && _currentWatcherAlert.id === id && !curActive.has(_currentWatcherAlert.alertIdx)) {
-          _hide();
+        if (!isRotatingThisCard) {
+          for (const [k, e] of [..._toasts]) {
+            if (e.cardId === id && e.alertIdx >= 0 && !curActive.has(e.alertIdx)) _removeToast(k);
+          }
+          if (_currentWatcherAlert && _currentWatcherAlert.id === id && !curActive.has(_currentWatcherAlert.alertIdx)) _currentWatcherAlert = null;
         }
 
         const prevActive = _bases.get(id) || new Set();
@@ -1761,7 +2109,10 @@ const _ATC_OVERLAY = (() => {
               const a = reg.alerts[fi];
               if (!a || a.entity) continue;
               const currentEids = new Set(_findAllFilterMatches(hass, a).map(([eid]) => eid));
-              for (const eid of [...notifiedEids]) { if (!currentEids.has(eid)) notifiedEids.delete(eid); }
+              for (const eid of [...notifiedEids]) {
+                if (!currentEids.has(eid)) { notifiedEids.delete(eid); _removeToast(id + ":" + fi + ":" + eid); }
+                else if (_ovSuppressed(hass, a, eid)) _removeToast(id + ":" + fi + ":" + eid); // snoozed or dismissed meanwhile
+              }
             }
           }
         }
@@ -1802,6 +2153,7 @@ const _ATC_OVERLAY = (() => {
               cfg: reg.config, theme: a.theme,
               secondary: entityPart,
               cameraUrl: camUrl, cameraLive, camHass: hass, camState,
+              extra: _ovExtraSync(hass, reg.config, a),
             });
             newBases.add(i);
           }
@@ -1812,7 +2164,7 @@ const _ATC_OVERLAY = (() => {
             continue;
           }
           // No active items for this card — stop rotation if we were running one.
-          if (_rotation && _rotation.cardId === id) _hide();
+          if (_rotation && _rotation.cardId === id) _hideCard(id);
           _bases.set(id, newBases);
           continue;
         }
@@ -1842,9 +2194,9 @@ const _ATC_OVERLAY = (() => {
               const fareaId   = fentry?.area_id || fdev?.area_id || null;
               const fareaName = fareaId ? (hass.areas?.[fareaId]?.name || "") : "";
               const rawFilter = (a.message || "")
-                .replace(/\{state\}/g, fstate).replace(/\{name\}/g, fname)
-                .replace(/\{entity\}/g, eid).replace(/\{device\}/g, fdevName)
-                .replace(/\{area\}/g, fareaName).replace(/\{timer\}/g, "");
+                .replace(/\{state\}/g, () => _ovSafe(fstate)).replace(/\{name\}/g, () => _ovSafe(fname))
+                .replace(/\{entity\}/g, () => eid).replace(/\{device\}/g, () => _ovSafe(fdevName))
+                .replace(/\{area\}/g, () => _ovSafe(fareaName)).replace(/\{timer\}/g, "");
               const needsWS = rawFilter.includes("{{") || rawFilter.includes("{%");
               const quickFilter = needsWS ? _evalTemplate(hass, rawFilter) : null;
               const filterMsgPromise = needsWS
@@ -1867,9 +2219,13 @@ const _ATC_OVERLAY = (() => {
               notifiedEids.add(eid);
               _currentWatcherAlert = { id, alertIdx: i };
               firedFilter = true;
-              filterMsgPromise.then(resolvedMsg => {
+              Promise.all([filterMsgPromise, _ovExtraAsync(hass, paintCfg, a, eid)]).then(([resolvedMsg, extra]) => {
                 const parts = filterSecondary ? [filterSecondary] : [];
-                try { _paint(icon, cat, badge, resolvedMsg || fname, paintCfg, paintTheme, parts.join("\n"), camUrl, cameraLive, hass, camState); } catch (_) {}
+                if (!_ovStillWanted(id)) return;
+                try {
+                  _paint(icon, cat, badge, resolvedMsg || fname, paintCfg, paintTheme, parts.join("\n"), camUrl, cameraLive, hass, camState, "",
+                         { ...extra, key: id + ":" + i + ":" + eid, cardId: id, alertIdx: i });
+                } catch (_) {}
               });
             }
             cardFN.set(i, notifiedEids);
@@ -1917,11 +2273,15 @@ const _ATC_OVERLAY = (() => {
           const paintCfg = reg.config, paintTheme = a.theme;
           _currentWatcherAlert = { id, alertIdx: i };
           newBases.add(i); // mark as notified synchronously — prevents re-firing on next tick
-          Promise.all([msgPromise, secondaryTextPromise]).then(([resolvedMsg, resolvedSecondary]) => {
+          Promise.all([msgPromise, secondaryTextPromise, _ovExtraAsync(hass, paintCfg, a, null)]).then(([resolvedMsg, resolvedSecondary, extra]) => {
             const resolvedParts = [];
             if (resolvedSecondary) resolvedParts.push(resolvedSecondary);
             if (entityPart)        resolvedParts.push(entityPart);
-            try { _paint(icon, cat, badge, resolvedMsg, paintCfg, paintTheme, resolvedParts.join("\n"), camUrl, cameraLive, hass, camState); } catch (_) {}
+            if (!_ovStillWanted(id)) return;
+            try {
+              _paint(icon, cat, badge, resolvedMsg, paintCfg, paintTheme, resolvedParts.join("\n"), camUrl, cameraLive, hass, camState, "",
+                     { ...extra, key: id + ":" + i, cardId: id, alertIdx: i });
+            } catch (_) {}
           });
           break; // one overlay per tick
         }
@@ -1931,7 +2291,7 @@ const _ATC_OVERLAY = (() => {
 
   // Forget a registration, and take its banner down if it's the one on screen.
   function _dropReg(id) {
-    if (_currentWatcherAlert?.id === id || _rotation?.cardId === id) _hide();
+    _hideCard(id);
     _regs.delete(id); _prevS.delete(id); _bases.delete(id); _filterNotified.delete(id);
     for (const k of [..._ovChangeAt.keys()]) if (k.startsWith(id + ":")) _ovChangeAt.delete(k);
   }
@@ -1975,7 +2335,7 @@ const _ATC_OVERLAY = (() => {
     hide: _hide,
     // Bug #135 fix 1: dismiss overlay when the card that owns it becomes visible
     hideIfFromCard(id) {
-      try { if (_currentWatcherAlert && _currentWatcherAlert.id === id) _hide(); } catch (_) {}
+      try { _hideCard(id); } catch (_) {}
     },
     // Register / update a card's config so the watcher can track it cross-view
     register(id, alerts, config, lang, element) {
@@ -2013,7 +2373,7 @@ const _ATC_OVERLAY = (() => {
                         path, savedAt: Date.now(), transient: _isEditorPreview(element) });
         if (!_watchInterval) _watchInterval = setInterval(_tick, 2000);
         // Overlay just switched off: take down a banner this card already has on screen.
-        if (!config?.overlay_mode && (_currentWatcherAlert?.id === id || _rotation?.cardId === id)) _hide();
+        if (!config?.overlay_mode) _hideCard(id);
         _persistRegs();
       } catch (_) {}
     },
