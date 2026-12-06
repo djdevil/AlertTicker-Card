@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.34] - 2026-12-06
+
+### Fixed
+
+- **Overlay banners kept appearing after the card was deleted** — the browser keeps a copy of each card's overlay settings so banners work from other views and after a reload. When the only AlertTicker card of a view was deleted, that copy stayed and kept firing banners for up to 30 days. The copy is now checked against the saved dashboard and dropped when its view no longer holds an AlertTicker card: right away when the dashboard is saved, or at the next page load. If the dashboard can't be read, nothing is dropped.
+
+---
+
 ## [1.3.33] - 2026-12-06
 
 ### Added

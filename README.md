@@ -809,7 +809,7 @@ How it works:
 - A 10-second deduplication window prevents the same alert from firing twice.
 - An alert you snoozed 💤 or dismissed on the card doesn't show up as a banner either, until the snooze ends or the entity changes.
 - `on_change` alerts stay in the banner for `auto_dismiss_after` seconds. Without it they stay until closed, or for the overlay duration when `overlay_dismissible: false`.
-- The browser remembers the overlay settings of each card, so the banner also works right after a page reload on a view that doesn't contain the card. This copy is refreshed every time you open the card's view, and it expires if the view isn't opened for 30 days.
+- The browser remembers the overlay settings of each card, so the banner also works right after a page reload on a view that doesn't contain the card. This copy is refreshed every time you open the card's view, it is dropped when the card is deleted from the dashboard, and it expires if the view isn't opened for 30 days.
 - The banner is styled according to the alert category (Critical / Warning / Info / OK / Style / Timer) and dismisses automatically after `overlay_duration` seconds, or manually via the × button.
 
 #### Overlay scale

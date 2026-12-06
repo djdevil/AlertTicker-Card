@@ -1,5 +1,5 @@
 /**
- * AlertTicker Card v1.3.33
+ * AlertTicker Card v1.3.34
  * A Home Assistant custom Lovelace card to display alerts based on entity states.
  * Supports 50 visual themes with per-alert theme assignment, priority ordering,
  * fold animation cycling, snooze, numeric conditions, attribute triggers,
@@ -41,7 +41,7 @@ const css = LitElement.prototype.css ?? ((strings, ...values) => {
 // ---------------------------------------------------------------------------
 // Card version — declared early so getConfigElement() can reference it
 // ---------------------------------------------------------------------------
-const CARD_VERSION = "1.3.33";
+const CARD_VERSION = "1.3.34";
 
 // ---------------------------------------------------------------------------
 // Google Cast compatibility (#171)
@@ -1977,9 +1977,10 @@ const _ATC_OVERLAY = (() => {
   function _tick() {
     const hass = _getHass();
     if (!hass) return;
-    for (const [id, reg] of _regs) {
+    for (const [id, reg] of [..._regs]) {
       try {
         if (!reg.config?.overlay_mode) continue;
+        if (_ovCheckReg(id, reg, hass)) continue; // is its card still on the dashboard?
         const prevMap  = _prevS.get(id) || new Map();
         const newMap   = new Map();
         for (const a of reg.alerts) {
@@ -2289,6 +2290,77 @@ const _ATC_OVERLAY = (() => {
     }
   }
 
+  // ── Deleted cards ──────────────────────────────────────────────────────────
+  // A registration outlives its card on purpose (that is how banners fire from other
+  // views and after a reload), so a card deleted from the dashboard would keep firing
+  // for up to 30 days. A registration with no card on screen is therefore checked
+  // against the saved dashboard: when the view it came from no longer holds an
+  // AlertTicker card, it is dropped. Anything unclear (no answer, a dashboard that
+  // isn't a list of views) keeps it.
+  const _ovDashCache = new Map(); // dashboard url_path → { p: Promise<config|false|null>, at }
+  let _ovDashSubscribed = false;   // listening to lovelace_updated: the cache stays fresh
+  let _ovDashSubTried = false;
+
+  function _ovRegIsLive(reg) {
+    const el = reg?.element;
+    return !!(el && (el._mounted || el.isConnected));
+  }
+
+  function _ovDashConfig(hass, url) {
+    const key = url || "";
+    const hit = _ovDashCache.get(key);
+    if (hit && (_ovDashSubscribed || Date.now() - hit.at < 30000)) return hit.p;
+    if (!_ovDashSubTried) {
+      _ovDashSubTried = true;
+      try {
+        hass.connection.subscribeEvents(() => {
+          // A dashboard was saved: look again at every card that isn't on screen.
+          _ovDashCache.clear();
+          for (const r of _regs.values()) if (!_ovRegIsLive(r)) r.needsCheck = true;
+        }, "lovelace_updated").then(() => { _ovDashSubscribed = true; }, () => {});
+      } catch (_) {}
+    }
+    let p;
+    try {
+      p = Promise.resolve(hass.callWS({ type: "lovelace/config", url_path: url, force: false }))
+        // false = that dashboard has no saved config (deleted, or auto-generated): no custom cards there
+        .then((cfg) => cfg || null, (e) => (e && e.code === "config_not_found" ? false : null));
+    } catch (_) { p = Promise.resolve(null); }
+    _ovDashCache.set(key, { p, at: Date.now() });
+    return p;
+  }
+
+  // true = the view at this path still holds an AlertTicker card, false = it doesn't, null = can't tell.
+  function _ovViewHasCard(hass, path) {
+    const segs = String(path || "").split("/").filter(Boolean);
+    if (!segs.length || typeof hass?.callWS !== "function") return Promise.resolve(null);
+    return _ovDashConfig(hass, segs[0] === "lovelace" ? null : segs[0]).then((cfg) => {
+      if (cfg === false) return false;
+      if (!cfg || !Array.isArray(cfg.views)) return null;
+      const has = (o) => { try { return JSON.stringify(o).includes("alert-ticker-card"); } catch (_) { return true; } };
+      const { views, ...rest } = cfg;
+      if (has(rest)) return true; // card templates kept at the dashboard root (decluttering, streamline…)
+      const seg = segs[1];
+      const view = seg == null ? views[0] : views.find((v, i) => v && (v.path === seg || String(i) === seg));
+      return view ? has(view) : views.some(has); // unknown view path: any view counts
+    }).catch(() => null);
+  }
+
+  // Returns true while the answer is pending (the watcher waits for it before firing).
+  function _ovCheckReg(id, reg, hass) {
+    if (!reg.needsCheck) return false;
+    if (_ovRegIsLive(reg) || reg.transient || typeof hass?.callWS !== "function") { reg.needsCheck = false; return false; }
+    if (reg.checking) return true;
+    reg.checking = true;
+    _ovViewHasCard(hass, reg.path).then((found) => {
+      reg.checking = false;
+      if (_regs.get(id) !== reg) return;
+      if (found === false && !_ovRegIsLive(reg)) { _dropReg(id); _persistRegs(); }
+      else reg.needsCheck = false;
+    });
+    return true;
+  }
+
   // Forget a registration, and take its banner down if it's the one on screen.
   function _dropReg(id) {
     _hideCard(id);
@@ -2390,7 +2462,7 @@ const _ATC_OVERLAY = (() => {
           if (!r?.id || !r.path || !r.config?.overlay_mode) continue;
           if (!(Date.now() - r.savedAt <= maxAgeMs)) continue;
           _regs.set(r.id, { alerts: r.alerts || [], config: r.config, lang: r.lang || "en", element: null,
-                            disconnected: false, restored: true, path: r.path, savedAt: r.savedAt });
+                            disconnected: false, restored: true, needsCheck: true, path: r.path, savedAt: r.savedAt });
         }
         if (_regs.size && !_watchInterval) _watchInterval = setInterval(_tick, 2000);
       } catch (_) {}
@@ -2399,7 +2471,13 @@ const _ATC_OVERLAY = (() => {
       try {
         const reg = _regs.get(id);
         if (reg?.transient) _dropReg(id);
-        else if (reg) reg.disconnected = true;
+        else if (reg) {
+          reg.disconnected = true;
+          // Left the view, or deleted from the dashboard? Ask right away.
+          reg.needsCheck = true;
+          const hass = _getHass();
+          if (hass) _ovCheckReg(id, reg, hass);
+        }
         _lastKey = ""; _lastAt = 0;
         // Clean up overlay trigger_delay timers for this card
         for (const [dk, t] of _ovDelayTimers) {
