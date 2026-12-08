@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.35] - 2026-12-08
+
+### Fixed
+
+- **Priority could not be selected in the editor** ([#258](https://github.com/djdevil/AlertTicker-Card/issues/258) reported by [@bartbakels](https://github.com/bartbakels)) — Home Assistant changed its dropdown component, and the three editor menus still built on it opened but ignored the click: **Priority**, **Secondary value position** and **Visible to**. They now use the same native dropdown as the rest of the editor.
+
+---
+
 ## [1.3.34] - 2026-12-06
 
 ### Fixed

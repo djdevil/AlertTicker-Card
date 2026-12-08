@@ -1,5 +1,5 @@
 /**
- * AlertTicker Card Editor v1.3.34
+ * AlertTicker Card Editor v1.3.35
  * Visual editor for the AlertTicker Card custom Lovelace component.
  */
 
@@ -10,7 +10,7 @@ const html = LitElement.prototype.html;
 const css = LitElement.prototype.css;
 
 // Must match the version in alert-ticker-card.js
-const CARD_VERSION = "1.3.34";
+const CARD_VERSION = "1.3.35";
 
 // ---------------------------------------------------------------------------
 // Theme metadata — mirrors alert-ticker-card.js
@@ -9002,24 +9002,17 @@ class AlertTickerCardEditor extends LitElement {
                     )}
                   </div>
                   <div class="theme-priority-priority">
-                    <ha-select
-                      .label="${this._t("alert_priority")}"
-                      .value="${String(alert.priority || 1)}"
-                      fixedMenuPosition
-                      naturalMenuWidth
-                      @closed="${(e) => e.stopPropagation()}"
-                    >
-                      ${[1, 2, 3, 4].map((p) => html`
-                        <mwc-list-item
-                          value="${String(p)}"
-                          ?selected="${(alert.priority || 1) === p}"
-                          @request-selected="${(e) => {
-                            if (e.detail.source !== "interaction") return;
-                            this._alertPriorityChanged(e.target.getAttribute("value"), index);
-                          }}"
-                        >${this._t("priority_" + p)}</mwc-list-item>
-                      `)}
-                    </ha-select>
+                    <!-- native select: HA's ha-select no longer takes mwc-list-item options (#258) -->
+                    <div class="native-select-wrap">
+                      <label class="native-select-label">${this._t("alert_priority")}</label>
+                      <select class="native-select"
+                        @change="${(e) => this._alertPriorityChanged(e.target.value, index)}"
+                      >
+                        ${[1, 2, 3, 4].map((p) => html`
+                          <option value="${String(p)}" ?selected="${Number(alert.priority || 1) === p}">${this._t("priority_" + p)}</option>
+                        `)}
+                      </select>
+                    </div>
                   </div>
                 </div>
                 ${this._isTimerLike(alert.entity) ? html`
@@ -9841,22 +9834,19 @@ class AlertTickerCardEditor extends LitElement {
                   <div class="helper-text">${this._t("secondary_text_help")}</div>
                 </div>
                 <div class="form-row">
-                  <ha-select
-                    .label="${this._t("secondary_value_align")}"
-                    .value="${alert.secondary_value_align || 'below'}"
-                    fixedMenuPosition naturalMenuWidth
-                    @closed="${(e) => e.stopPropagation()}"
-                  >
-                    ${["below","right"].map(opt => html`
-                      <mwc-list-item value="${opt}" ?selected="${(alert.secondary_value_align || 'below') === opt}"
-                        @request-selected="${(e) => {
-                          if (e.detail.source !== "interaction") return;
-                          const v = e.target.getAttribute("value");
-                          this._updateAlert(index, { secondary_value_align: v === 'below' ? undefined : v });
-                        }}"
-                      >${this._t("secondary_value_align_" + opt)}</mwc-list-item>
-                    `)}
-                  </ha-select>
+                  <div class="native-select-wrap">
+                    <label class="native-select-label">${this._t("secondary_value_align")}</label>
+                    <select class="native-select"
+                      @change="${(e) => {
+                        const v = e.target.value;
+                        this._updateAlert(index, { secondary_value_align: v === 'below' ? undefined : v });
+                      }}"
+                    >
+                      ${["below","right"].map(opt => html`
+                        <option value="${opt}" ?selected="${(alert.secondary_value_align || 'below') === opt}">${this._t("secondary_value_align_" + opt)}</option>
+                      `)}
+                    </select>
+                  </div>
                 </div>
                 ` : ""}
 
@@ -10146,24 +10136,21 @@ class AlertTickerCardEditor extends LitElement {
                   return html`
                     <div class="section-divider">${this._t("visible_to_section")}</div>
                     <div class="form-row">
-                      <ha-select
-                        .label="${this._t("visible_to_label")}"
-                        .value="${selectVal}"
-                        fixedMenuPosition naturalMenuWidth
-                        @closed="${(e) => e.stopPropagation()}"
-                      >
-                        ${["all","admin","non_admin","custom"].map(opt => html`
-                          <mwc-list-item value="${opt}" ?selected="${selectVal === opt}"
-                            @request-selected="${(e) => {
-                              if (e.detail.source !== "interaction") return;
-                              const v = e.target.getAttribute("value");
-                              if (v === "custom" && this._haUsers === null) this._fetchHaUsers();
-                              const newVal = v === "all" ? null : v === "custom" ? [] : v;
-                              this._updateAlert(index, { visible_to: newVal });
-                            }}"
-                          >${this._t("visible_to_" + opt)}</mwc-list-item>
-                        `)}
-                      </ha-select>
+                      <div class="native-select-wrap">
+                        <label class="native-select-label">${this._t("visible_to_label")}</label>
+                        <select class="native-select"
+                          @change="${(e) => {
+                            const v = e.target.value;
+                            if (v === "custom" && this._haUsers === null) this._fetchHaUsers();
+                            const newVal = v === "all" ? null : v === "custom" ? [] : v;
+                            this._updateAlert(index, { visible_to: newVal });
+                          }}"
+                        >
+                          ${["all","admin","non_admin","custom"].map(opt => html`
+                            <option value="${opt}" ?selected="${selectVal === opt}">${this._t("visible_to_" + opt)}</option>
+                          `)}
+                        </select>
+                      </div>
                       <div class="helper-text">${this._t("visible_to_help")}</div>
                     </div>
                     ${selectVal === "custom" ? html`
