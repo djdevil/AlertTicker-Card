@@ -1,5 +1,5 @@
 /**
- * AlertTicker Card v1.3.35
+ * AlertTicker Card v1.3.36
  * A Home Assistant custom Lovelace card to display alerts based on entity states.
  * Supports 50 visual themes with per-alert theme assignment, priority ordering,
  * fold animation cycling, snooze, numeric conditions, attribute triggers,
@@ -41,7 +41,7 @@ const css = LitElement.prototype.css ?? ((strings, ...values) => {
 // ---------------------------------------------------------------------------
 // Card version — declared early so getConfigElement() can reference it
 // ---------------------------------------------------------------------------
-const CARD_VERSION = "1.3.35";
+const CARD_VERSION = "1.3.36";
 
 // ---------------------------------------------------------------------------
 // Google Cast compatibility (#171)
@@ -5576,7 +5576,10 @@ class AlertTickerCard extends LitElement {
     // Uses CSS `zoom` to proportionally enlarge text + icons + padding together.
     // Default 1 (no scaling); typical use case is 1.3-2 for large screens.
     const fontScale = parseFloat(this._config?.font_scale) || 1;
-    this.style.setProperty("--atc-zoom", fontScale > 0.5 && fontScale <= 4 ? String(fontScale) : "1");
+    const zoomOk = fontScale > 0.5 && fontScale <= 4;
+    this.style.setProperty("--atc-zoom", zoomOk ? String(fontScale) : "1");
+    // Also set directly: older WebKit (iOS 15 wall panels) ignores zoom given through a CSS variable (#260)
+    this.style.zoom = zoomOk && fontScale !== 1 ? String(fontScale) : "";
     const bg = this._config?.card_background;
     if (bg && bg !== false) {
       let bgValue;
@@ -5597,6 +5600,13 @@ class AlertTickerCard extends LitElement {
     this.classList.toggle("atc-center-text", this._config?.text_align === "center");
     this.classList.toggle("atc-fill-height", !!this._config?.card_height_fill);
     this.classList.toggle("atc-compact", !!this._config?.compact);
+    if (this._config?.compact) {
+      // compact + hidden badge: mark the slide so the message moves up next to the icon (#259)
+      this.shadowRoot?.querySelectorAll(".at-fold-wrapper > div").forEach(sl => {
+        const b = sl.querySelector(':scope > [class$="-content"] > [class$="-badge"]');
+        sl.classList.toggle("atc-no-badge", !b || !b.textContent.trim());
+      });
+    }
     this.shadowRoot?.querySelectorAll(".atc-ha-icon").forEach(el => {
       el.parentElement?.classList.add("atc-has-mdi-icon");
     });
@@ -10895,6 +10905,10 @@ class AlertTickerCard extends LitElement {
         align-items: center !important;
         padding: 8px 14px 10px !important;
         min-height: 0 !important;
+      }
+      /* no badge (show_badge: false): nothing to put on the top row, so everything sits on one row (#259) */
+      :host(.atc-compact) .atc-inner-clip > .at-fold-wrapper > div.atc-no-badge:not(.at-ticker):not(.atc-snoozed-bar):not(.atc-history-card):not(.at-music--player):not(.atc-clear-widget):not(.atc-wf-wrap):not(.atc-cam-bg-wrap):not(.at-matrix):not(.at-timer-ring) {
+        grid-template-areas: "icon title right";
       }
       :host(.atc-compact) .at-fold-wrapper > div:not(.at-ticker):not(.atc-snoozed-bar):not(.atc-history-card):not(.at-music--player):not(.atc-clear-widget):not(.atc-wf-wrap):not(.atc-cam-bg-wrap):not(.at-matrix):not(.at-timer-ring) > [class$="-content"] { display: contents !important; }
       :host(.atc-compact) .at-fold-wrapper > div:not(.at-ticker):not(.atc-snoozed-bar):not(.atc-history-card):not(.at-music--player):not(.atc-clear-widget):not(.atc-wf-wrap):not(.atc-cam-bg-wrap):not(.at-matrix):not(.at-timer-ring) > [class$="-icon"],

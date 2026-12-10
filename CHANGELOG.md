@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.36] - 2026-12-10
+
+### Changed
+
+- **Compact layout on one row when the badge is hidden** ([#259](https://github.com/djdevil/AlertTicker-Card/issues/259) asked by [@shashankmittal](https://github.com/shashankmittal)) — with `compact: true` and `show_badge: false` on the alert, the icon, the message and the value on the right now share a single row, so a one-line alert is about half as tall as in the normal layout. With the badge shown, compact looks as before.
+
+### Fixed
+
+- **`font_scale` had no effect on older iPads** ([#260](https://github.com/djdevil/AlertTicker-Card/issues/260) reported by [@KoMa1978](https://github.com/KoMa1978)) — the scale is now also set directly on the card, for older versions of Safari that ignored it. Not confirmed on an iOS 15 device yet.
+
+---
+
 ## [1.3.35] - 2026-12-08
 
 ### Fixed
