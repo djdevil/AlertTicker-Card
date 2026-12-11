@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.37] - 2026-12-11
+
+### Fixed
+
+- **Compact layout moved a "right of title" secondary value to a second line** (follow-up to [#259](https://github.com/djdevil/AlertTicker-Card/issues/259), reported by [@shashankmittal](https://github.com/shashankmittal)) — with `compact: true`, the title and a secondary value set to "right of title" now share a row, as in the normal layout. With the badge hidden the whole alert is one row: icon, title, value.
+- **`font_scale` on browsers where zoom has no effect** ([#260](https://github.com/djdevil/AlertTicker-Card/issues/260) reported by [@KoMa1978](https://github.com/KoMa1978)) — the card now checks whether the browser's zoom really enlarges the text, and when it doesn't it scales itself another way. `font_scale_mode: transform` forces that way by hand. Not confirmed on an iOS 15 device yet.
+
+---
+
 ## [1.3.36] - 2026-12-10
 
 ### Changed

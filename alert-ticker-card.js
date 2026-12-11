@@ -1,5 +1,5 @@
 /**
- * AlertTicker Card v1.3.36
+ * AlertTicker Card v1.3.37
  * A Home Assistant custom Lovelace card to display alerts based on entity states.
  * Supports 50 visual themes with per-alert theme assignment, priority ordering,
  * fold animation cycling, snooze, numeric conditions, attribute triggers,
@@ -41,7 +41,7 @@ const css = LitElement.prototype.css ?? ((strings, ...values) => {
 // ---------------------------------------------------------------------------
 // Card version — declared early so getConfigElement() can reference it
 // ---------------------------------------------------------------------------
-const CARD_VERSION = "1.3.36";
+const CARD_VERSION = "1.3.37";
 
 // ---------------------------------------------------------------------------
 // Google Cast compatibility (#171)
@@ -848,6 +848,31 @@ const T = {
 // ---------------------------------------------------------------------------
 // HA language code → translation key. Serbian Latin ("sr-Latn") has its own tables;
 // every other language uses its base code ("pt-BR" → "pt").
+// font_scale relies on CSS zoom. Some older browsers (reported on an iOS 15 wall panel,
+// #260) leave the text as it is, so the result is measured once: a zoomed block inside a
+// plain one must come out about twice as wide.
+let _atcZoomOk = null;
+function _atcZoomWorks() {
+  if (_atcZoomOk !== null) return _atcZoomOk;
+  try {
+    const probe = (zoom) => {
+      const outer = document.createElement("div");
+      outer.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;display:inline-block;white-space:nowrap;font-size:16px;";
+      const inner = document.createElement("div");
+      inner.style.cssText = "display:inline-block;" + (zoom ? "zoom:2;" : "");
+      inner.textContent = "MMMMMMMMMM";
+      outer.appendChild(inner);
+      document.body.appendChild(outer);
+      const w = outer.getBoundingClientRect().width;
+      outer.remove();
+      return w;
+    };
+    const plain = probe(false), zoomed = probe(true);
+    _atcZoomOk = !(plain > 0) || zoomed / plain > 1.5;
+  } catch (_) { _atcZoomOk = true; }
+  return _atcZoomOk;
+}
+
 function _atcLangKey(language) {
   const raw = String(language || "en").toLowerCase();
   return raw.startsWith("sr-latn") ? "sr-Latn" : raw.split("-")[0];
@@ -5520,6 +5545,39 @@ class AlertTickerCard extends LitElement {
    *  Also stamps 'atc-has-mdi-icon' on every icon container that holds an
    *  ha-icon so CSS can remove backgrounds/filters without :has() (wider
    *  browser support, covers both -icon and -icon-wrap class patterns). */
+  /** font_scale without CSS zoom (#260): scale(s) from the top-left corner on a card laid
+   *  out at 1/s of the width fills the same width, and the extra height the transform
+   *  doesn't reserve is added as a bottom margin, kept in step with the card's height. */
+  _syncTransformScale(scale) {
+    if (!scale) {
+      if (this._tfScale) {
+        this._tfScale = 0;
+        this._tfObs?.disconnect();
+        this.style.transform = this.style.transformOrigin = this.style.width = this.style.marginBottom = "";
+        if (!this._config?.vertical) this.style.height = "";
+      }
+      return;
+    }
+    this._tfScale = scale;
+    this.style.transform = "scale(" + scale + ")";
+    this.style.transformOrigin = "top left";
+    this.style.width = "calc(100% / " + scale + ")";
+    if (this._config?.vertical) {
+      // fills its grid cell: a cell-high card at 1/s of the height
+      this.style.height = "calc(100% / " + scale + ")";
+      this.style.marginBottom = "";
+      this._tfObs?.disconnect();
+      return;
+    }
+    const fit = () => {
+      const mb = Math.round(this.offsetHeight * (this._tfScale - 1)) + "px";
+      if (this._tfScale && this.style.marginBottom !== mb) this.style.marginBottom = mb;
+    };
+    fit();
+    if (!this._tfObs && typeof ResizeObserver !== "undefined") this._tfObs = new ResizeObserver(fit);
+    try { this._tfObs?.disconnect(); this._tfObs?.observe(this); } catch (_) {}
+  }
+
   /** #239: scroll a secondary entity value only when it overflows its line and
    *  animations are on. Measured without toggling the class, so an alert that keeps
    *  scrolling doesn't restart from the beginning on every update. */
@@ -5577,9 +5635,14 @@ class AlertTickerCard extends LitElement {
     // Default 1 (no scaling); typical use case is 1.3-2 for large screens.
     const fontScale = parseFloat(this._config?.font_scale) || 1;
     const zoomOk = fontScale > 0.5 && fontScale <= 4;
-    this.style.setProperty("--atc-zoom", zoomOk ? String(fontScale) : "1");
-    // Also set directly: older WebKit (iOS 15 wall panels) ignores zoom given through a CSS variable (#260)
-    this.style.zoom = zoomOk && fontScale !== 1 ? String(fontScale) : "";
+    // Where zoom does nothing (#260), or with font_scale_mode: transform, the card is
+    // scaled with a transform instead and its place in the layout is corrected by hand.
+    const scaleMode = this._config?.font_scale_mode;
+    const useTransform = zoomOk && fontScale !== 1 &&
+      (scaleMode === "transform" || (scaleMode !== "zoom" && !_atcZoomWorks()));
+    this.style.setProperty("--atc-zoom", zoomOk && !useTransform ? String(fontScale) : "1");
+    this.style.zoom = zoomOk && !useTransform && fontScale !== 1 ? String(fontScale) : "";
+    this._syncTransformScale(useTransform ? fontScale : 0);
     const bg = this._config?.card_background;
     if (bg && bg !== false) {
       let bgValue;
@@ -10929,6 +10992,19 @@ class AlertTickerCard extends LitElement {
       /* extra content lines (filter name, secondary value, battery3d bar) get their own full-width row */
       :host(.atc-compact) .at-fold-wrapper > div:not(.at-ticker):not(.atc-snoozed-bar):not(.atc-history-card):not(.at-music--player):not(.atc-clear-widget):not(.atc-wf-wrap):not(.atc-cam-bg-wrap):not(.at-matrix):not(.at-timer-ring) > [class$="-content"] > :not([class$="-badge"]):not([class$="-title"]) { grid-column: 1 / -1; }
       :host(.atc-compact) .at-fold-wrapper > div:not(.at-ticker):not(.atc-snoozed-bar):not(.atc-history-card):not(.at-music--player):not(.atc-clear-widget):not(.atc-wf-wrap):not(.atc-cam-bg-wrap):not(.at-matrix):not(.at-timer-ring) > [class$="-right"] { grid-area: right; flex-direction: row !important; align-items: center !important; margin-right: 50px !important; }
+      /* secondary value "right of title" (#259): the text block is kept whole next to the
+         icon, so title and value share a row as in the normal layout (badge above, if shown) */
+      :host(.atc-compact) .atc-sv-right .at-fold-wrapper > div:not(.at-ticker):not(.atc-snoozed-bar):not(.atc-history-card):not(.at-music--player):not(.atc-clear-widget):not(.atc-wf-wrap):not(.atc-cam-bg-wrap):not(.at-matrix):not(.at-timer-ring) {
+        grid-template-areas: "icon title right";
+      }
+      :host(.atc-compact) .atc-sv-right .at-fold-wrapper > div:not(.at-ticker):not(.atc-snoozed-bar):not(.atc-history-card):not(.at-music--player):not(.atc-clear-widget):not(.atc-wf-wrap):not(.atc-cam-bg-wrap):not(.at-matrix):not(.at-timer-ring) > [class$="-content"] {
+        display: flex !important;
+        grid-area: title;
+        min-width: 0;
+      }
+      :host(.atc-compact) .atc-sv-right .at-fold-wrapper > div:not(.at-ticker):not(.atc-snoozed-bar):not(.atc-history-card):not(.at-music--player):not(.atc-clear-widget):not(.atc-wf-wrap):not(.atc-cam-bg-wrap):not(.at-matrix):not(.at-timer-ring) > [class$="-content"] > .atc-secondary-value {
+        margin-left: auto;
+      }
       /* battery3d: shrink the drawn battery to icon size */
       :host(.atc-compact) .at-battery3d > .b3d-icon { width: 34px; height: 17px; padding: 1px; border-radius: 4px; }
       :host(.atc-compact) .at-battery3d > .b3d-icon::after { right: -5px; top: 4px; width: 3px; height: 7px; }

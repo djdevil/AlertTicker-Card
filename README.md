@@ -1430,8 +1430,9 @@ The tab shows an **ON** badge when overlay mode is active.
 | `active_state_entity` | `string` | — | **Per-alert.** `input_boolean.*` entity to write `on`/`off` to when this specific alert becomes active or clears. Each alert can target a different boolean. Works only while the browser tab is open. |
 | `card_height` | `number` | *(auto)* | Fixed card height in px — prevents layout shifts when cycling |
 | `card_height_fill` | `boolean` | `false` | Stretch the alert block to the full `card_height`, so short alerts are the same size as long ones |
-| `compact` | `boolean` | `false` | Compact layout: small icon and badge on the top row, message across the full width below (handy in narrow columns). With `show_badge: false` on the alert, icon and message share a single row |
+| `compact` | `boolean` | `false` | Compact layout: small icon and badge on the top row, message across the full width below (handy in narrow columns). With `show_badge: false` on the alert, icon and message share a single row, and with the secondary value set to "right of title" it stays on that row too |
 | `font_scale` | `number` | `1` | **New in 1.3.9.9.7** — proportional zoom for HD / 4K / wall-panel displays. `1` = normal, `1.5` = 50% larger, `2` = double. May require bumping `grid_options.rows`. |
+| `font_scale_mode` | `string` | *(auto)* | How `font_scale` is applied. Leave it out: the card checks that the browser's zoom works and falls back by itself. `transform` forces the fallback (for old tablets where the scale has no effect), `zoom` forces the normal way |
 | `card_border` | `boolean` | `false` | Show the standard HA border around the card at all times |
 | `severity_border` | `boolean` | `true` | Show the 1px severity-colored border around each alert block. Set `false` to keep badge/icon color coding without the border. Width themeable via `--atc-severity-border-width`. |
 | `overlay_mode` | `boolean` | `false` | Show a floating banner when a new alert triggers — visible from any dashboard view |
