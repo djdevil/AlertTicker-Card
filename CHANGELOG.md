@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.38] - 2026-12-20
+
+### Fixed
+
+- **High CPU use with filter alerts on large installations** ([#262](https://github.com/djdevil/AlertTicker-Card/issues/262) reported by [@PaulBiod](https://github.com/PaulBiod)) — every `entity_filter` / `device_class` / label / area rule scanned all entities on every state update. The list of entities each rule matches is now kept and rebuilt only when it can have changed (an entity added or removed, a registry change, a new card config, or 10 seconds). In a test with 6,000 entities and two cards, 300 unrelated updates went from about 3.1 s to 0.7 s in Chromium, with the same alerts shown. The overlay watcher uses the same list.
+- **`font_scale` on old iPads** ([#260](https://github.com/djdevil/AlertTicker-Card/issues/260), thanks to [@KoMa1978](https://github.com/KoMa1978) for the screenshots) — on iOS 15 the zoom enlarged the box but not the text. The card now detects exactly that case and switches to the other way of scaling by itself. That other way (`font_scale_mode: transform`) no longer overlaps the card below: the card now takes up its real, scaled height.
+- **"Fill the fixed height" with a camera background** (follow-up to [#261](https://github.com/djdevil/AlertTicker-Card/issues/261), reported by [@bartbakels](https://github.com/bartbakels)) — with `camera_in_card` the alert block stayed at its own height at the top of the picture. It now fills the fixed height like the other alerts.
+
+---
+
 ## [1.3.37] - 2026-12-11
 
 ### Fixed

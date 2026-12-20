@@ -1,5 +1,5 @@
 /**
- * AlertTicker Card v1.3.37
+ * AlertTicker Card v1.3.38
  * A Home Assistant custom Lovelace card to display alerts based on entity states.
  * Supports 50 visual themes with per-alert theme assignment, priority ordering,
  * fold animation cycling, snooze, numeric conditions, attribute triggers,
@@ -41,7 +41,7 @@ const css = LitElement.prototype.css ?? ((strings, ...values) => {
 // ---------------------------------------------------------------------------
 // Card version — declared early so getConfigElement() can reference it
 // ---------------------------------------------------------------------------
-const CARD_VERSION = "1.3.37";
+const CARD_VERSION = "1.3.38";
 
 // ---------------------------------------------------------------------------
 // Google Cast compatibility (#171)
@@ -848,9 +848,10 @@ const T = {
 // ---------------------------------------------------------------------------
 // HA language code → translation key. Serbian Latin ("sr-Latn") has its own tables;
 // every other language uses its base code ("pt-BR" → "pt").
-// font_scale relies on CSS zoom. Some older browsers (reported on an iOS 15 wall panel,
-// #260) leave the text as it is, so the result is measured once: a zoomed block inside a
-// plain one must come out about twice as wide.
+// font_scale relies on CSS zoom. Some older browsers (an iOS 15 wall panel, #260) zoom
+// the boxes but not text sized in rem, which is how the card sizes its text. So the
+// result is measured once: zoomed rem text inside a plain block must come out about
+// twice as wide.
 let _atcZoomOk = null;
 function _atcZoomWorks() {
   if (_atcZoomOk !== null) return _atcZoomOk;
@@ -859,7 +860,8 @@ function _atcZoomWorks() {
       const outer = document.createElement("div");
       outer.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;display:inline-block;white-space:nowrap;font-size:16px;";
       const inner = document.createElement("div");
-      inner.style.cssText = "display:inline-block;" + (zoom ? "zoom:2;" : "");
+      // rem-sized text, like the card's own: that is what old WebKit leaves unscaled
+      inner.style.cssText = "display:inline-block;font-size:1rem;" + (zoom ? "zoom:2;" : "");
       inner.textContent = "MMMMMMMMMM";
       outer.appendChild(inner);
       document.body.appendChild(outer);
@@ -885,6 +887,52 @@ function _atcDeviceClassOk(a, es) {
   const dcs = _atcAsList(a.device_class);
   return !dcs.length || dcs.includes(es?.attributes?.device_class);
 }
+// Entities that pass a filter alert's fixed criteria — name pattern, device class, labels,
+// areas, exclusions — everything except the alert condition itself. On a large
+// installation scanning every entity for every filter rule on every state update was the
+// card's main cost (#262), so the list is kept per alert and rebuilt only when it can
+// have changed: an entity was added or removed, the entity or device registry changed
+// (names, labels, areas), the card was reconfigured (new alert objects), or 10 s went by
+// (attributes that fill in late, such as device_class after a restart).
+const _atcFilterCache = new WeakMap(); // alert config → { ents, devs, n, at, ids }
+let _atcStatesCount = { states: null, n: 0 };
+function _atcFilterIds(hass, a) {
+  const states = hass.states || {};
+  if (_atcStatesCount.states !== states) _atcStatesCount = { states, n: Object.keys(states).length };
+  const n = _atcStatesCount.n, now = Date.now();
+  const hit = _atcFilterCache.get(a);
+  if (hit && hit.ents === hass.entities && hit.devs === hass.devices && hit.n === n && now - hit.at < 10000 && now >= hit.at) return hit.ids;
+  const f = String(a.entity_filter || "").toLowerCase();
+  const re = f.includes("*") ? new RegExp("^" + f.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$") : null;
+  const matchFn = f ? (re ? (t) => re.test(t.toLowerCase()) : (t) => t.toLowerCase().includes(f)) : null;
+  const excluded = new Set(a.entity_filter_exclude || a.device_class_exclude || []);
+  const labelFilter = _atcAsList(a.label_filter);
+  const areaFilter  = _atcAsList(a.area_filter);
+  const ids = [];
+  for (const eid in states) {
+    const es = states[eid];
+    if (excluded.has(eid)) continue;
+    if (!_atcDeviceClassOk(a, es)) continue;
+    if (_atcLabelExcluded(hass, a, eid)) continue;
+    if (matchFn && !matchFn(eid) && !matchFn(es.attributes?.friendly_name || "")) continue;
+    // Label filter — match against HA entity registry labels
+    if (labelFilter.length) {
+      const entityLabels = hass.entities?.[eid]?.labels || [];
+      if (!labelFilter.some(l => entityLabels.includes(l))) continue;
+    }
+    // Area filter — entity area first, then device area as fallback
+    if (areaFilter.length) {
+      const meta = hass.entities?.[eid];
+      const entityArea = meta?.area_id;
+      const deviceArea = meta?.device_id ? hass.devices?.[meta.device_id]?.area_id : null;
+      if (!areaFilter.some(ar => ar === entityArea || ar === deviceArea)) continue;
+    }
+    ids.push(eid);
+  }
+  _atcFilterCache.set(a, { ents: hass.entities, devs: hass.devices, n, at: now, ids });
+  return ids;
+}
+
 function _atcLabelExcluded(hass, a, eid) {
   const ex = _atcAsList(a.label_filter_exclude);
   if (!ex.length) return false;
@@ -1629,30 +1677,9 @@ const _ATC_OVERLAY = (() => {
 
   // Returns [entityId, entityState] for the first entity_filter / device_class / label / area match, or null.
   function _findFilterMatch(hass, a) {
-    const f = (a.entity_filter || "").toLowerCase();
-    const hasWild = f.includes("*");
-    const re = hasWild ? new RegExp("^" + f.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$") : null;
-    const matchFn = f ? ((t) => hasWild ? re.test(t.toLowerCase()) : t.toLowerCase().includes(f)) : null;
-    const excluded = new Set(a.entity_filter_exclude || a.device_class_exclude || []);
-    const labelFilter = a.label_filter ? (Array.isArray(a.label_filter) ? a.label_filter : [a.label_filter]) : null;
-    const areaFilter  = a.area_filter  ? (Array.isArray(a.area_filter)  ? a.area_filter  : [a.area_filter])  : null;
-    for (const [eid, es] of Object.entries(hass.states)) {
-      if (excluded.has(eid)) continue;
-      if (!_atcDeviceClassOk(a, es)) continue;
-      if (_atcLabelExcluded(hass, a, eid)) continue;
-      if (matchFn && !matchFn(eid) && !matchFn(es.attributes?.friendly_name || "")) continue;
-      // Label filter — match against HA entity registry labels
-      if (labelFilter) {
-        const entityLabels = hass.entities?.[eid]?.labels || [];
-        if (!labelFilter.some(l => entityLabels.includes(l))) continue;
-      }
-      // Area filter — entity area first, then device area as fallback
-      if (areaFilter) {
-        const meta = hass.entities?.[eid];
-        const entityArea = meta?.area_id;
-        const deviceArea = meta?.device_id ? hass.devices?.[meta.device_id]?.area_id : null;
-        if (!areaFilter.some(ar => ar === entityArea || ar === deviceArea)) continue;
-      }
+    for (const eid of _atcFilterIds(hass, a)) {
+      const es = hass.states[eid];
+      if (!es) continue;
       let actual = es.state;
       if (a.attribute) {
         let v = es.attributes; for (const p of String(a.attribute).split(".")) v = v?.[p];
@@ -1668,41 +1695,20 @@ const _ATC_OVERLAY = (() => {
   // Returns ALL [entityId, entityState] pairs that match a filter alert — used to fire one
   // overlay per entity rather than only for the first match.
   function _findAllFilterMatches(hass, a) {
-    const f = (a.entity_filter || "").toLowerCase();
-    const hasWild = f.includes("*");
-    const re = hasWild ? new RegExp("^" + f.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$") : null;
-    const matchFn = f ? ((t) => hasWild ? re.test(t.toLowerCase()) : t.toLowerCase().includes(f)) : null;
-    const excluded = new Set(a.entity_filter_exclude || a.device_class_exclude || []);
-    const labelFilter = a.label_filter ? (Array.isArray(a.label_filter) ? a.label_filter : [a.label_filter]) : null;
-    const areaFilter  = a.area_filter  ? (Array.isArray(a.area_filter)  ? a.area_filter  : [a.area_filter])  : null;
     const result = [];
-    for (const [eid, es] of Object.entries(hass.states)) {
-      if (excluded.has(eid)) continue;
-      if (!_atcDeviceClassOk(a, es)) continue;
-      if (_atcLabelExcluded(hass, a, eid)) continue;
-      if (matchFn && !matchFn(eid) && !matchFn(es.attributes?.friendly_name || "")) continue;
-      if (labelFilter) {
-        const entityLabels = hass.entities?.[eid]?.labels || [];
-        if (!labelFilter.some(l => entityLabels.includes(l))) continue;
-      }
-      if (areaFilter) {
-        const meta = hass.entities?.[eid];
-        const entityArea = meta?.area_id;
-        const deviceArea = meta?.device_id ? hass.devices?.[meta.device_id]?.area_id : null;
-        if (!areaFilter.some(ar => ar === entityArea || ar === deviceArea)) continue;
-      }
+    for (const eid of _atcFilterIds(hass, a)) {
+      const es = hass.states[eid];
+      if (!es) continue;
       let actual = es.state;
-      if (a.attribute) { let v = es.attributes; for (const p of String(a.attribute).split(".")) v = v?.[p]; actual = v != null ? String(v) : es.state; }
+      if (a.attribute) {
+        let v = es.attributes; for (const p of String(a.attribute).split(".")) v = v?.[p];
+        actual = v != null ? String(v) : es.state;
+      }
       if (_matchOp(actual, a.operator || "=", a.state ?? "on")) result.push([eid, es]);
     }
     return result;
   }
 
-  // on_change alerts (#245): a state change is only visible on one watcher tick, so the
-  // moment it happens is remembered here and the alert stays active from then on:
-  // for auto_dismiss_after seconds if set, otherwise for as long as the card would show it.
-  // A banner that can't be closed (overlay_dismissible: false) falls back to the overlay
-  // duration so it can't stay on screen forever.
   const _ovChangeAt = new Map(); // "cardId:i" → ms
   // #254: the banner honours the card's 💤 snooze and dismiss (same keys and storage
   // as the card's _snoozeKey / atc-snooze / atc-dismissed, so groups and filters work too).
@@ -2855,31 +2861,9 @@ class AlertTickerCard extends LitElement {
       // enabled: false switches the alert off without deleting it (#232); test mode still shows it
       if (alert.enabled === false && !this._config.test_mode) continue;
       if ((alert.entity_filter || alert.device_class || alert.label_filter || alert.area_filter) && !alert.entity) {
-        const matchFn = alert.entity_filter ? this._buildFilterMatcher(alert.entity_filter) : null;
-        const excluded = new Set(alert.entity_filter_exclude || alert.device_class_exclude || []);
-        const labelFilter = alert.label_filter ? (Array.isArray(alert.label_filter) ? alert.label_filter : [alert.label_filter]) : null;
-        const areaFilter  = alert.area_filter  ? (Array.isArray(alert.area_filter)  ? alert.area_filter  : [alert.area_filter])  : null;
-        const matched = Object.entries(this._hass.states).filter(([entityId, state]) => {
-          if (excluded.has(entityId)) return false;
-          if (!_atcDeviceClassOk(alert, state)) return false;
-          if (_atcLabelExcluded(this._hass, alert, entityId)) return false;
-          if (matchFn) {
-            const friendlyName = state.attributes.friendly_name || "";
-            if (!matchFn(entityId) && !matchFn(friendlyName)) return false;
-          }
-          if (labelFilter) {
-            const entityLabels = this._hass.entities?.[entityId]?.labels || [];
-            if (!labelFilter.some(l => entityLabels.includes(l))) return false;
-          }
-          if (areaFilter) {
-            const meta = this._hass.entities?.[entityId];
-            const entityArea = meta?.area_id;
-            const deviceArea = meta?.device_id ? this._hass.devices?.[meta.device_id]?.area_id : null;
-            if (!areaFilter.some(ar => ar === entityArea || ar === deviceArea)) return false;
-          }
-          return true;
-        });
-        for (const [entityId, state] of matched) {
+        for (const entityId of _atcFilterIds(this._hass, alert)) {
+          const state = this._hass.states[entityId];
+          if (!state) continue;
           const friendlyName = state.attributes.friendly_name || entityId;
           expandedAlerts.push({
             ...alert,
@@ -5545,37 +5529,43 @@ class AlertTickerCard extends LitElement {
    *  Also stamps 'atc-has-mdi-icon' on every icon container that holds an
    *  ha-icon so CSS can remove backgrounds/filters without :has() (wider
    *  browser support, covers both -icon and -icon-wrap class patterns). */
-  /** font_scale without CSS zoom (#260): scale(s) from the top-left corner on a card laid
-   *  out at 1/s of the width fills the same width, and the extra height the transform
-   *  doesn't reserve is added as a bottom margin, kept in step with the card's height. */
+  /** font_scale without CSS zoom (#260). The card's inner box is laid out at 1/s of the
+   *  width and scaled by s from its top-left corner, so it fills the card exactly; the
+   *  card itself is given the scaled height, because a transform reserves no space and
+   *  Home Assistant sizes grid rows from the card's own height. */
   _syncTransformScale(scale) {
-    if (!scale) {
-      if (this._tfScale) {
-        this._tfScale = 0;
-        this._tfObs?.disconnect();
-        this.style.transform = this.style.transformOrigin = this.style.width = this.style.marginBottom = "";
-        if (!this._config?.vertical) this.style.height = "";
-      }
-      return;
+    const root = scale ? this.shadowRoot?.querySelector(".atc-card-root") : null;
+    if (this._tfRoot && this._tfRoot !== root) {
+      this._tfObs?.disconnect();
+      const st = this._tfRoot.style;
+      st.transform = st.transformOrigin = st.width = st.height = "";
+      this._tfRoot = null;
+      if (!this._config?.vertical) this.style.height = "";
     }
+    if (!root) return;
+    this._tfRoot = root;
     this._tfScale = scale;
-    this.style.transform = "scale(" + scale + ")";
-    this.style.transformOrigin = "top left";
-    this.style.width = "calc(100% / " + scale + ")";
+    root.style.transform = "scale(" + scale + ")";
+    root.style.transformOrigin = "top left";
+    root.style.width = "calc(100% / " + scale + ")";
     if (this._config?.vertical) {
-      // fills its grid cell: a cell-high card at 1/s of the height
-      this.style.height = "calc(100% / " + scale + ")";
-      this.style.marginBottom = "";
+      // the card fills its grid cell: the inner box is that cell at 1/s
+      root.style.height = "calc(100% / " + scale + ")";
       this._tfObs?.disconnect();
       return;
     }
+    root.style.height = "";
     const fit = () => {
-      const mb = Math.round(this.offsetHeight * (this._tfScale - 1)) + "px";
-      if (this._tfScale && this.style.marginBottom !== mb) this.style.marginBottom = mb;
+      if (this._tfRoot !== root) return;
+      const h = Math.ceil(root.offsetHeight * this._tfScale) + "px";
+      if (this.style.height !== h) this.style.height = h;
     };
     fit();
-    if (!this._tfObs && typeof ResizeObserver !== "undefined") this._tfObs = new ResizeObserver(fit);
-    try { this._tfObs?.disconnect(); this._tfObs?.observe(this); } catch (_) {}
+    if (typeof ResizeObserver !== "undefined") {
+      if (!this._tfObs) this._tfObs = new ResizeObserver(() => this._tfFit?.());
+      this._tfFit = fit;
+      try { this._tfObs.disconnect(); this._tfObs.observe(root); } catch (_) {}
+    }
   }
 
   /** #239: scroll a secondary entity value only when it overflows its line and
@@ -5635,8 +5625,8 @@ class AlertTickerCard extends LitElement {
     // Default 1 (no scaling); typical use case is 1.3-2 for large screens.
     const fontScale = parseFloat(this._config?.font_scale) || 1;
     const zoomOk = fontScale > 0.5 && fontScale <= 4;
-    // Where zoom does nothing (#260), or with font_scale_mode: transform, the card is
-    // scaled with a transform instead and its place in the layout is corrected by hand.
+    // Where zoom doesn't enlarge the text (#260), or with font_scale_mode: transform,
+    // the card is scaled with a transform instead (see _syncTransformScale).
     const scaleMode = this._config?.font_scale_mode;
     const useTransform = zoomOk && fontScale !== 1 &&
       (scaleMode === "transform" || (scaleMode !== "zoom" && !_atcZoomWorks()));
@@ -10956,6 +10946,12 @@ class AlertTickerCard extends LitElement {
         flex: 1;
         min-height: 0;
         box-sizing: border-box;
+      }
+      /* ...and with a camera background the alert block sits one level deeper (#261) */
+      :host(.atc-fill-height) .atc-cam-bg-content { display: flex; flex-direction: column; }
+      :host(.atc-fill-height) .atc-cam-bg-content > div:not(.at-ticker):not(.at-music--player) {
+        flex: 1;
+        min-height: 0;
       }
       /* compact (#253): badge on top next to the icon, message on its own full-width row.
          The right column (counter, level) keeps clear of the hover buttons in the top-right corner. */
