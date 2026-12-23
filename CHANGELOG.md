@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.39] - 2026-12-24
+
+### Fixed
+
+- **`font_scale` still not applied on an old iPad** ([#260](https://github.com/djdevil/AlertTicker-Card/issues/260) reported by [@KoMa1978](https://github.com/KoMa1978)) — the check that decides whether the browser's zoom enlarges the text was made on a test element at the top of the page, where it passed, while inside the card the text stayed small. The check is now made inside the card itself, on the card's own zoom. It is repeated when the card becomes visible (a card inside a pop-up) and a few times after the page has loaded, and the card switches to the other way of scaling as soon as it fails. Not confirmed on an iOS 15 device yet; `font_scale_mode: transform` still forces the other way by hand.
+
+---
+
 ## [1.3.38] - 2026-12-20
 
 ### Fixed

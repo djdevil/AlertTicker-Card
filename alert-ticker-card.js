@@ -1,5 +1,5 @@
 /**
- * AlertTicker Card v1.3.38
+ * AlertTicker Card v1.3.39
  * A Home Assistant custom Lovelace card to display alerts based on entity states.
  * Supports 50 visual themes with per-alert theme assignment, priority ordering,
  * fold animation cycling, snooze, numeric conditions, attribute triggers,
@@ -41,7 +41,7 @@ const css = LitElement.prototype.css ?? ((strings, ...values) => {
 // ---------------------------------------------------------------------------
 // Card version — declared early so getConfigElement() can reference it
 // ---------------------------------------------------------------------------
-const CARD_VERSION = "1.3.38";
+const CARD_VERSION = "1.3.39";
 
 // ---------------------------------------------------------------------------
 // Google Cast compatibility (#171)
@@ -849,30 +849,55 @@ const T = {
 // HA language code → translation key. Serbian Latin ("sr-Latn") has its own tables;
 // every other language uses its base code ("pt-BR" → "pt").
 // font_scale relies on CSS zoom. Some older browsers (an iOS 15 wall panel, #260) zoom
-// the boxes but not text sized in rem, which is how the card sizes its text. So the
-// result is measured once: zoomed rem text inside a plain block must come out about
-// twice as wide.
-let _atcZoomOk = null;
-function _atcZoomWorks() {
-  if (_atcZoomOk !== null) return _atcZoomOk;
+// the boxes but not the text. A test element in the page body didn't show it on that
+// device, so it depends on where the card sits; it is measured inside the card itself,
+// with a small hidden probe in its shadow root: plain text, the same text zoomed x2,
+// and a 100px ruler.
+let _atcZoomOk = true; // last result: what a card that can't measure yet starts from
+function _atcZoomProbe(card) {
+  const sr = card.shadowRoot;
+  if (!sr) return null;
+  let p = card._zoomProbe;
+  if (!p || p.parentNode !== sr) {
+    const el = (css, text) => { const e = document.createElement("span"); e.style.cssText = css; if (text) e.textContent = text; return e; };
+    p = document.createElement("div");
+    p.setAttribute("aria-hidden", "true");
+    p.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;white-space:nowrap;";
+    // rem-sized text, like the card's own
+    const text = "display:inline-block;font-size:1rem;";
+    for (const zoom of ["", "zoom:2;"]) {
+      const box = el("display:inline-block;");
+      box.appendChild(el(text + zoom, "MMMMMMMMMM"));
+      p.appendChild(box);
+    }
+    p.appendChild(el("display:inline-block;width:100px;height:1px;"));
+    // before the rendered content, which is replaced as a whole when the card changes layout
+    sr.insertBefore(p, sr.firstChild);
+    card._zoomProbe = p;
+  }
+  return p;
+}
+const _atcW = (el) => el.getBoundingClientRect().width;
+// Zoomed text next to plain text must come out about twice as wide. null = not laid out.
+function _atcZoomNested(card) {
   try {
-    const probe = (zoom) => {
-      const outer = document.createElement("div");
-      outer.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;display:inline-block;white-space:nowrap;font-size:16px;";
-      const inner = document.createElement("div");
-      // rem-sized text, like the card's own: that is what old WebKit leaves unscaled
-      inner.style.cssText = "display:inline-block;font-size:1rem;" + (zoom ? "zoom:2;" : "");
-      inner.textContent = "MMMMMMMMMM";
-      outer.appendChild(inner);
-      document.body.appendChild(outer);
-      const w = outer.getBoundingClientRect().width;
-      outer.remove();
-      return w;
-    };
-    const plain = probe(false), zoomed = probe(true);
-    _atcZoomOk = !(plain > 0) || zoomed / plain > 1.5;
-  } catch (_) { _atcZoomOk = true; }
-  return _atcZoomOk;
+    const p = _atcZoomProbe(card);
+    if (!p) return null;
+    const plain = _atcW(p.children[0]), zoomed = _atcW(p.children[1]);
+    return plain > 0 && zoomed > 0 ? zoomed / plain > 1.5 : null;
+  } catch (_) { return null; }
+}
+// The real thing: with the card itself zoomed, the text must grow as much as the ruler.
+// It lays the card out twice, so it is done once per card. null = not laid out.
+function _atcZoomHost(card) {
+  const st = card.style, prev = st.zoom;
+  try {
+    const p = _atcZoomProbe(card);
+    if (!p) return null;
+    const ratio = (z) => { st.zoom = z; const t = _atcW(p.children[0]), r = _atcW(p.children[2]); return t > 0 && r > 0 ? t / r : 0; };
+    const plain = ratio("1"), zoomed = ratio("2");
+    return plain && zoomed ? zoomed / plain > 0.75 : null;
+  } catch (_) { return null; } finally { st.zoom = prev; }
 }
 
 function _atcLangKey(language) {
@@ -5485,15 +5510,24 @@ class AlertTickerCard extends LitElement {
     this._startCycleTimer();
     this._startTimerTick();
     if (!this._svResizeObs && typeof ResizeObserver === "function") {
-      this._svResizeObs = new ResizeObserver(() => this._syncSvMarquee());
+      this._svResizeObs = new ResizeObserver(() => {
+        this._syncSvMarquee();
+        // on the next frame: measuring resizes the card for a moment, not to be done in here
+        if (!this._zoomRaf) this._zoomRaf = requestAnimationFrame(() => { this._zoomRaf = 0; this._recheckZoom(); });
+      });
     }
     this._svResizeObs?.observe(this);
+    // #260: a new place in the page — measure again, also a little after loading
+    this._zoomHost = this._zoomNested = undefined;
+    this._zoomTimers = [1500, 5000, 12000].map((ms) => setTimeout(() => this._recheckZoom(true), ms));
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this._mounted = false;
     this._svResizeObs?.disconnect();
+    (this._zoomTimers || []).forEach((t) => clearTimeout(t));
+    if (this._zoomRaf) { cancelAnimationFrame(this._zoomRaf); this._zoomRaf = 0; }
     this._stopCycleTimer();
     this._stopTimerTick();
     if (this._snoozeOutsideHandler) {
@@ -5529,6 +5563,30 @@ class AlertTickerCard extends LitElement {
    *  Also stamps 'atc-has-mdi-icon' on every icon container that holds an
    *  ha-icon so CSS can remove backgrounds/filters without :has() (wider
    *  browser support, covers both -icon and -icon-wrap class patterns). */
+  /** Whether CSS zoom enlarges this card's text (#260, see _atcZoomProbe). The quick
+   *  check is repeated every few seconds, because styles the card inherits can arrive
+   *  after loading; the check on the card itself is made once, when it is first laid out. */
+  _zoomEnlargesText(force) {
+    if (this._zoomHost === undefined) {
+      const r = _atcZoomHost(this);
+      if (r !== null) this._zoomHost = r;
+    }
+    const now = Date.now();
+    if (force || this._zoomNested === undefined || Math.abs(now - this._zoomAt) > 3000) {
+      const r = _atcZoomNested(this);
+      if (r !== null) { this._zoomNested = r; this._zoomAt = now; }
+    }
+    if (this._zoomHost === undefined && this._zoomNested === undefined) return _atcZoomOk;
+    return (_atcZoomOk = this._zoomHost !== false && this._zoomNested !== false);
+  }
+
+  /** Outside a render — the card became visible, changed size, or a timed check:
+   *  render again if the way font_scale is applied has to change. */
+  _recheckZoom(force) {
+    if (!this._zoomAuto) return;
+    if (this._zoomEnlargesText(force) === !!this._zoomByTransform) this.requestUpdate();
+  }
+
   /** font_scale without CSS zoom (#260). The card's inner box is laid out at 1/s of the
    *  width and scaled by s from its top-left corner, so it fills the card exactly; the
    *  card itself is given the scaled height, because a transform reserves no space and
@@ -5628,8 +5686,10 @@ class AlertTickerCard extends LitElement {
     // Where zoom doesn't enlarge the text (#260), or with font_scale_mode: transform,
     // the card is scaled with a transform instead (see _syncTransformScale).
     const scaleMode = this._config?.font_scale_mode;
+    this._zoomAuto = zoomOk && fontScale !== 1 && scaleMode !== "transform" && scaleMode !== "zoom";
     const useTransform = zoomOk && fontScale !== 1 &&
-      (scaleMode === "transform" || (scaleMode !== "zoom" && !_atcZoomWorks()));
+      (scaleMode === "transform" || (this._zoomAuto && !this._zoomEnlargesText()));
+    this._zoomByTransform = useTransform;
     this.style.setProperty("--atc-zoom", zoomOk && !useTransform ? String(fontScale) : "1");
     this.style.zoom = zoomOk && !useTransform && fontScale !== 1 ? String(fontScale) : "";
     this._syncTransformScale(useTransform ? fontScale : 0);
