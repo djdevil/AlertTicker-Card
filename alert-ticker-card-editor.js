@@ -1,5 +1,5 @@
 /**
- * AlertTicker Card Editor v1.3.39
+ * AlertTicker Card Editor v1.3.40
  * Visual editor for the AlertTicker Card custom Lovelace component.
  */
 
@@ -10,7 +10,7 @@ const html = LitElement.prototype.html;
 const css = LitElement.prototype.css;
 
 // Must match the version in alert-ticker-card.js
-const CARD_VERSION = "1.3.39";
+const CARD_VERSION = "1.3.40";
 
 // ---------------------------------------------------------------------------
 // Theme metadata — mirrors alert-ticker-card.js
@@ -1366,6 +1366,11 @@ const ET = {
     clear_weather_temp_high_entity: "Temperatura massima di oggi (sensore)",
     clear_weather_temp_low_entity: "Temperatura minima di oggi (sensore)",
     clear_weather_aqi_entity: "Qualità dell'aria / PM2.5 (sensore)",
+    clear_weather_extra_title: "Valori extra (qualsiasi entità)",
+    clear_weather_extra_add: "Aggiungi valore",
+    clear_weather_extra_entity: "Entità",
+    clear_weather_extra_icon: "Icona (opzionale)",
+    clear_weather_extra_name: "Etichetta (opzionale)",
     clear_clock_show_date: "Mostra data",
     clear_clock_12h: "Formato 12 ore (AM/PM)",
     clear_clock_show_seconds: "Mostra i secondi",
@@ -1791,6 +1796,11 @@ const ET = {
     clear_weather_temp_high_entity: "Today's high temperature (sensor)",
     clear_weather_temp_low_entity: "Today's low temperature (sensor)",
     clear_weather_aqi_entity: "Air quality / PM2.5 (sensor)",
+    clear_weather_extra_title: "Extra values (any entity)",
+    clear_weather_extra_add: "Add value",
+    clear_weather_extra_entity: "Entity",
+    clear_weather_extra_icon: "Icon (optional)",
+    clear_weather_extra_name: "Label (optional)",
     clear_clock_show_date: "Show date",
     clear_clock_12h: "12-hour format (AM/PM)",
     clear_clock_show_seconds: "Show seconds",
@@ -2218,6 +2228,11 @@ const ET = {
     clear_weather_temp_high_entity: "Température max du jour (capteur)",
     clear_weather_temp_low_entity: "Température min du jour (capteur)",
     clear_weather_aqi_entity: "Qualité de l'air / PM2.5 (capteur)",
+    clear_weather_extra_title: "Valeurs supplémentaires (toute entité)",
+    clear_weather_extra_add: "Ajouter une valeur",
+    clear_weather_extra_entity: "Entité",
+    clear_weather_extra_icon: "Icône (optionnel)",
+    clear_weather_extra_name: "Libellé (optionnel)",
     clear_clock_show_date: "Afficher la date",
     clear_clock_12h: "Format 12 heures (AM/PM)",
     clear_clock_show_seconds: "Afficher les secondes",
@@ -2643,6 +2658,11 @@ const ET = {
     clear_weather_temp_high_entity: "Heutige Höchsttemperatur (Sensor)",
     clear_weather_temp_low_entity: "Heutige Tiefsttemperatur (Sensor)",
     clear_weather_aqi_entity: "Luftqualität / PM2.5 (Sensor)",
+    clear_weather_extra_title: "Zusätzliche Werte (beliebige Entität)",
+    clear_weather_extra_add: "Wert hinzufügen",
+    clear_weather_extra_entity: "Entität",
+    clear_weather_extra_icon: "Symbol (optional)",
+    clear_weather_extra_name: "Bezeichnung (optional)",
     clear_clock_show_date: "Datum anzeigen",
     clear_clock_12h: "12-Stunden-Format (AM/PM)",
     clear_clock_show_seconds: "Sekunden anzeigen",
@@ -3068,6 +3088,11 @@ const ET = {
     clear_weather_temp_high_entity: "Hoogste temperatuur vandaag (sensor)",
     clear_weather_temp_low_entity: "Laagste temperatuur vandaag (sensor)",
     clear_weather_aqi_entity: "Luchtkwaliteit / PM2.5 (sensor)",
+    clear_weather_extra_title: "Extra waarden (elke entiteit)",
+    clear_weather_extra_add: "Waarde toevoegen",
+    clear_weather_extra_entity: "Entiteit",
+    clear_weather_extra_icon: "Pictogram (optioneel)",
+    clear_weather_extra_name: "Label (optioneel)",
     clear_clock_show_date: "Datum weergeven",
     clear_clock_12h: "12-uursformaat (AM/PM)",
     clear_clock_show_seconds: "Seconden tonen",
@@ -3493,6 +3518,11 @@ const ET = {
     clear_weather_temp_high_entity: "Nhiệt độ cao nhất hôm nay (cảm biến)",
     clear_weather_temp_low_entity: "Nhiệt độ thấp nhất hôm nay (cảm biến)",
     clear_weather_aqi_entity: "Chất lượng không khí / PM2.5 (cảm biến)",
+    clear_weather_extra_title: "Giá trị bổ sung (thực thể bất kỳ)",
+    clear_weather_extra_add: "Thêm giá trị",
+    clear_weather_extra_entity: "Thực thể",
+    clear_weather_extra_icon: "Biểu tượng (tùy chọn)",
+    clear_weather_extra_name: "Nhãn (tùy chọn)",
     clear_clock_show_date: "Hiển thị ngày",
     clear_clock_12h: "Định dạng 12 giờ (AM/PM)",
     clear_clock_show_seconds: "Hiển thị giây",
@@ -3918,6 +3948,11 @@ const ET = {
     clear_weather_temp_high_entity: "Макс. температура сегодня (датчик)",
     clear_weather_temp_low_entity: "Мин. температура сегодня (датчик)",
     clear_weather_aqi_entity: "Качество воздуха / PM2.5 (датчик)",
+    clear_weather_extra_title: "Дополнительные значения (любой объект)",
+    clear_weather_extra_add: "Добавить значение",
+    clear_weather_extra_entity: "Объект",
+    clear_weather_extra_icon: "Иконка (необязательно)",
+    clear_weather_extra_name: "Подпись (необязательно)",
     clear_clock_show_date: "Показать дату",
     clear_clock_12h: "12-часовой формат (AM/PM)",
     clear_clock_show_seconds: "Показать секунды",
@@ -4343,6 +4378,11 @@ const ET = {
     clear_weather_temp_high_entity: "Dagens højeste temperatur (sensor)",
     clear_weather_temp_low_entity: "Dagens laveste temperatur (sensor)",
     clear_weather_aqi_entity: "Luftkvalitet / PM2.5 (sensor)",
+    clear_weather_extra_title: "Ekstra værdier (enhver entitet)",
+    clear_weather_extra_add: "Tilføj værdi",
+    clear_weather_extra_entity: "Entitet",
+    clear_weather_extra_icon: "Ikon (valgfrit)",
+    clear_weather_extra_name: "Etiket (valgfrit)",
     clear_clock_show_date: "Vis dato",
     clear_clock_12h: "12-timers format (AM/PM)",
     clear_clock_show_seconds: "Vis sekunder",
@@ -4768,6 +4808,11 @@ const ET = {
     clear_weather_temp_high_entity: "Dnešní maximální teplota (senzor)",
     clear_weather_temp_low_entity: "Dnešní minimální teplota (senzor)",
     clear_weather_aqi_entity: "Kvalita ovzduší / PM2.5 (senzor)",
+    clear_weather_extra_title: "Další hodnoty (libovolná entita)",
+    clear_weather_extra_add: "Přidat hodnotu",
+    clear_weather_extra_entity: "Entita",
+    clear_weather_extra_icon: "Ikona (volitelné)",
+    clear_weather_extra_name: "Popisek (volitelné)",
     clear_clock_show_date: "Zobrazit datum",
     clear_clock_12h: "12hodinový formát (AM/PM)",
     clear_clock_show_seconds: "Zobrazit sekundy",
@@ -5197,6 +5242,11 @@ const ET = {
     clear_weather_temp_high_entity: "Temperatura máxima de hoje (sensor)",
     clear_weather_temp_low_entity: "Temperatura mínima de hoje (sensor)",
     clear_weather_aqi_entity: "Qualidade do ar / PM2.5 (sensor)",
+    clear_weather_extra_title: "Valores extra (qualquer entidade)",
+    clear_weather_extra_add: "Adicionar valor",
+    clear_weather_extra_entity: "Entidade",
+    clear_weather_extra_icon: "Ícone (opcional)",
+    clear_weather_extra_name: "Rótulo (opcional)",
     clear_clock_show_date: "Mostrar data",
     clear_clock_12h: "Formato 12 horas (AM/PM)",
     clear_clock_show_seconds: "Mostrar segundos",
@@ -5622,6 +5672,11 @@ const ET = {
     clear_weather_temp_high_entity: "Temperatura máxima de hoy (sensor)",
     clear_weather_temp_low_entity: "Temperatura mínima de hoy (sensor)",
     clear_weather_aqi_entity: "Calidad del aire / PM2.5 (sensor)",
+    clear_weather_extra_title: "Valores extra (cualquier entidad)",
+    clear_weather_extra_add: "Añadir valor",
+    clear_weather_extra_entity: "Entidad",
+    clear_weather_extra_icon: "Icono (opcional)",
+    clear_weather_extra_name: "Etiqueta (opcional)",
     clear_clock_show_date: "Mostrar fecha",
     clear_clock_12h: "Formato 12 horas (AM/PM)",
     clear_clock_show_seconds: "Mostrar segundos",
@@ -6047,6 +6102,11 @@ const ET = {
     clear_weather_temp_high_entity: "Bugünün en yüksek sıcaklığı (sensör)",
     clear_weather_temp_low_entity: "Bugünün en düşük sıcaklığı (sensör)",
     clear_weather_aqi_entity: "Hava kalitesi / PM2.5 (sensör)",
+    clear_weather_extra_title: "Ek değerler (herhangi bir varlık)",
+    clear_weather_extra_add: "Değer ekle",
+    clear_weather_extra_entity: "Varlık",
+    clear_weather_extra_icon: "Simge (isteğe bağlı)",
+    clear_weather_extra_name: "Etiket (isteğe bağlı)",
     clear_clock_show_date: "Tarihi göster",
     clear_clock_12h: "12 saat formatı (AM/PM)",
     clear_clock_show_seconds: "Saniyeleri göster",
@@ -6474,6 +6534,11 @@ const ET = {
     clear_weather_temp_high_entity: "Данашња максимална температура (сензор)",
     clear_weather_temp_low_entity: "Данашња минимална температура (сензор)",
     clear_weather_aqi_entity: "Квалитет ваздуха / PM2.5 (сензор)",
+    clear_weather_extra_title: "Додатне вредности (било који ентитет)",
+    clear_weather_extra_add: "Додај вредност",
+    clear_weather_extra_entity: "Ентитет",
+    clear_weather_extra_icon: "Икона (опционо)",
+    clear_weather_extra_name: "Ознака (опционо)",
     clear_clock_show_date: "Прикажи датум",
     clear_clock_12h: "12-часовни формат (AM/PM)",
     clear_clock_show_seconds: "Прикажи секунде",
@@ -6977,6 +7042,11 @@ const ET = {
     clear_weather_temp_high_entity: "Današnja maksimalna temperatura (senzor)",
     clear_weather_temp_low_entity: "Današnja minimalna temperatura (senzor)",
     clear_weather_aqi_entity: "Kvalitet vazduha / PM2.5 (senzor)",
+    clear_weather_extra_title: "Dodatne vrednosti (bilo koji entitet)",
+    clear_weather_extra_add: "Dodaj vrednost",
+    clear_weather_extra_entity: "Entitet",
+    clear_weather_extra_icon: "Ikona (opciono)",
+    clear_weather_extra_name: "Oznaka (opciono)",
     clear_clock_show_date: "Prikaži datum",
     clear_clock_12h: "12-časovni format (AM/PM)",
     clear_clock_show_seconds: "Prikaži sekunde",
@@ -8377,6 +8447,28 @@ class AlertTickerCardEditor extends LitElement {
             <ha-entity-picker .hass="${this._hass}" .value="${cfg.clear_weather_aqi_entity || ''}" .label="${this._t('clear_weather_aqi_entity')}" allow-custom-entity
               @value-changed="${(e) => this._fireConfig({ ...this._config, clear_weather_aqi_entity: e.detail.value || undefined })}"
             ></ha-entity-picker>
+          </div>
+          <!-- Extra values: any entity (#263) -->
+          <div class="form-section-title" style="font-size:0.78rem;opacity:0.6;padding:4px 0 2px;letter-spacing:0.04em;text-transform:uppercase;">${this._t("clear_weather_extra_title")}</div>
+          ${this._weatherExtraList().map((it, i) => html`
+          <div class="form-row">
+            <ha-entity-picker .hass="${this._hass}" .value="${it.entity || ''}" .label="${this._t('clear_weather_extra_entity')}" allow-custom-entity
+              @value-changed="${(e) => this._weatherExtraChanged(i, { entity: e.detail.value })}"
+            ></ha-entity-picker>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+              <ha-icon-picker style="flex:1;min-width:0;" .label="${this._t('clear_weather_extra_icon')}" .value="${it.icon || ''}"
+                @value-changed="${(e) => this._weatherExtraChanged(i, { icon: e.detail.value })}"
+              ></ha-icon-picker>
+              <ha-input style="flex:1;min-width:0;" .label="${this._t('clear_weather_extra_name')}" .value="${it.name || ''}"
+                @change="${(e) => this._weatherExtraChanged(i, { name: e.target.value.trim() })}"
+              ></ha-input>
+              <button style="font-size:1rem;opacity:0.7;background:none;border:none;cursor:pointer;color:inherit;padding:6px;"
+                title="${this._t('delete')}" aria-label="${this._t('delete')}"
+                @click="${() => this._weatherExtraRemove(i)}">✕</button>
+            </div>
+          </div>`)}
+          <div class="form-row">
+            <button class="btn-add-alert" @click="${() => this._weatherExtraAdd()}">+ ${this._t("clear_weather_extra_add")}</button>
           </div>
           ` : ''}
         ` : ''}
@@ -10633,6 +10725,30 @@ class AlertTickerCardEditor extends LitElement {
       const themeIcon = (THEME_META[alert.theme] || {}).icon || "";
       this._updateAlert(index, { use_ha_icon: false, icon: themeIcon, icon_color: undefined });
     }
+  }
+
+  // Extra values of the weather badge (#263): a list of { entity, icon, name }
+  _weatherExtraList() {
+    const l = this._config?.clear_weather_extra;
+    return (Array.isArray(l) ? l : l ? [l] : []).map((r) => typeof r === "string" ? { entity: r } : { ...(r || {}) });
+  }
+
+  _weatherExtraChanged(i, patch) {
+    const l = this._weatherExtraList();
+    const it = { ...l[i], ...patch };
+    for (const k of Object.keys(it)) if (it[k] === undefined || it[k] === "" || it[k] === null) delete it[k];
+    l[i] = it;
+    this._fireConfig({ ...this._config, clear_weather_extra: l });
+  }
+
+  _weatherExtraAdd() {
+    this._fireConfig({ ...this._config, clear_weather_extra: [...this._weatherExtraList(), {}] });
+  }
+
+  _weatherExtraRemove(i) {
+    const l = this._weatherExtraList();
+    l.splice(i, 1);
+    this._fireConfig({ ...this._config, clear_weather_extra: l.length ? l : undefined });
   }
 
   _clearUseHaIconToggled(checked) {

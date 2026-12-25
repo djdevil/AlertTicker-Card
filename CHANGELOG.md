@@ -6,6 +6,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.40] - 2026-12-25
+
+### Added
+
+- **Extra values in the weather badge** ([#263](https://github.com/djdevil/AlertTicker-Card/issues/263) requested by [@shashankmittal](https://github.com/shashankmittal)) — new `clear_weather_extra` option: a list of any entities to show next to air quality and humidity, for example the wind speed, illuminance or rain of a local weather station. Each value can have an icon (`mdi:` or emoji) and a short label; values use Home Assistant's own formatting and unit, and wrap onto more lines when there are many. Works with every weather badge style, and can be set in the visual editor (All clear → Extra values).
+
+  ```yaml
+  clear_display_mode: weather
+  clear_weather_style: wallpanel
+  clear_weather_entity: weather.home
+  clear_weather_extra:
+    - entity: sensor.wind_speed
+      icon: mdi:weather-windy
+    - entity: sensor.illuminance
+      icon: "☀️"
+    - entity: sensor.rain_today
+      name: Rain
+  ```
+
+---
+
 ## [1.3.39] - 2026-12-24
 
 ### Fixed

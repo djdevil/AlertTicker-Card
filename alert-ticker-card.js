@@ -1,5 +1,5 @@
 /**
- * AlertTicker Card v1.3.39
+ * AlertTicker Card v1.3.40
  * A Home Assistant custom Lovelace card to display alerts based on entity states.
  * Supports 50 visual themes with per-alert theme assignment, priority ordering,
  * fold animation cycling, snooze, numeric conditions, attribute triggers,
@@ -41,7 +41,7 @@ const css = LitElement.prototype.css ?? ((strings, ...values) => {
 // ---------------------------------------------------------------------------
 // Card version — declared early so getConfigElement() can reference it
 // ---------------------------------------------------------------------------
-const CARD_VERSION = "1.3.39";
+const CARD_VERSION = "1.3.40";
 
 // ---------------------------------------------------------------------------
 // Google Cast compatibility (#171)
@@ -2635,6 +2635,8 @@ class AlertTickerCard extends LitElement {
       _weatherTemp: { type: String },
       _weatherWind: { type: String },
       _weatherHumidity: { type: String },
+      _weatherAqi: { type: String },
+      _weatherExtra: { type: Array },
       _forecastData: { type: Array },
       _wfShowForecast: { type: Boolean },
       _clockTime: { type: String },
@@ -3469,6 +3471,39 @@ class AlertTickerCard extends LitElement {
 
   // ---- Weather helpers (ported from person-tracker-card) --------------------
 
+  /** Extra values of the weather badge (#263). clear_weather_extra is a list of
+   *  { entity, attribute, icon, name }, or plain entity ids: any entity, shown with
+   *  Home Assistant's own formatting (unit, decimals). Entities that are missing or
+   *  have no value are left out. */
+  _setWeatherExtra(hass) {
+    const cfg = hass ? this._config?.clear_weather_extra : null;
+    const out = [];
+    for (const raw of Array.isArray(cfg) ? cfg : cfg ? [cfg] : []) {
+      const it = typeof raw === "string" ? { entity: raw } : raw;
+      const es = it && it.entity && hass.states[it.entity];
+      if (!es) continue;
+      if (!it.attribute && (es.state === "unavailable" || es.state === "unknown")) continue;
+      const value = String(_ovFmtState(hass, es, it.attribute) ?? "");
+      if (!value) continue;
+      out.push({ entity: it.entity, icon: it.icon ? String(it.icon) : "", name: it.name ? String(it.name) : "", value });
+    }
+    // a new list only when something changed: the card renders again for it
+    const key = JSON.stringify(out);
+    if (key !== this._weatherExtraKey) { this._weatherExtraKey = key; this._weatherExtra = out; }
+  }
+
+  _renderWeatherExtra() {
+    if (!this._weatherExtra?.length) return "";
+    const icon = (x) => x.icon.includes(":") ? html`<ha-icon icon="${x.icon}"></ha-icon>`
+      : x.icon ? html`<span>${x.icon}</span>`
+      // neither icon nor label: the entity's own icon says what the value is
+      : !x.name ? html`<ha-state-icon .hass="${this._hass}" .stateObj="${this._hass?.states[x.entity]}"></ha-state-icon>` : "";
+    return html`
+      <div class="atc-cw-badge-row-extra">
+        ${this._weatherExtra.map((x) => html`<span class="atc-cw-meta atc-cw-extra">${icon(x)}${x.name ? html`<span class="atc-cw-extra-name">${x.name}</span>` : ""}<span>${x.value}</span></span>`)}
+      </div>`;
+  }
+
   _updateWeather(hass) {
     const entity = this._config?.clear_weather_entity;
     const mode = this._config?.clear_display_mode;
@@ -3482,6 +3517,7 @@ class AlertTickerCard extends LitElement {
       this._weatherTempHigh = null;
       this._weatherTempLow = null;
       this._weatherAqi = null;
+      this._setWeatherExtra(null);
       if (this._forecastUnsub) { try { this._forecastUnsub(); } catch (_) {} this._forecastUnsub = null; this._forecastEntity = null; }
       this._stopWfFlipTimer();
       return;
@@ -3529,6 +3565,7 @@ class AlertTickerCard extends LitElement {
       } else {
         this._weatherAqi = null;
       }
+      this._setWeatherExtra(hass);
     }
     // Subscribe to forecast data when needed — includes weather/weather_clock so today's
     // high/low are populated even without the forecast panel
@@ -3866,10 +3903,10 @@ class AlertTickerCard extends LitElement {
       const icon = ICON_MAP[this._weatherState] || 'mdi:weather-cloudy';
       const conditionLabel = this._t(`weather.${this._weatherState}`) || this._weatherState || "";
       const weatherPanel = html`
-        <div class="atc-clear-widget atc-clear-weather atc-cw-style--${weatherStyle}">
+        <div class="atc-clear-widget atc-clear-weather atc-cw-style--${weatherStyle} ${this._weatherExtra?.length ? "atc-cw-with-extra" : ""}">
           ${this._renderWeatherBg()}
           <div class="atc-cw-corners">
-            <div class="atc-cw-badge atc-cw-badge--weather">
+            <div class="atc-cw-badge atc-cw-badge--weather ${this._weatherExtra?.length ? "atc-cw-has-extra" : ""}">
               <div class="atc-cw-badge-row1">
                 <ha-icon icon="${icon}" class="atc-cw-w-icon"></ha-icon>
                 <span class="atc-cw-temp">${this._weatherTemp || ""}</span>
@@ -3881,6 +3918,7 @@ class AlertTickerCard extends LitElement {
                 ${this._weatherAqi      ? html`<span class="atc-cw-meta">🌿 ${this._weatherAqi}</span>`                       : ""}
                 ${this._weatherHumidity ? html`<span class="atc-cw-meta">💧 ${this._weatherHumidity}</span>`                 : ""}
               </div>` : ""}
+              ${this._renderWeatherExtra()}
               ${this._weatherWind ? html`
               <div class="atc-cw-badge-row2">
                 <span class="atc-cw-meta">💨 ${this._weatherWind}</span>
@@ -12844,6 +12882,47 @@ class AlertTickerCard extends LitElement {
         align-items: center;
         gap: 4px;
       }
+      /* Row extra: values of entities chosen by the user (#263); wraps when there are many */
+      .atc-cw-badge-row-extra {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px 6px;
+      }
+      .atc-cw-extra {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3em;
+      }
+      .atc-cw-extra ha-icon,
+      .atc-cw-extra ha-state-icon {
+        --mdc-icon-size: 1.25em;
+        display: inline-flex;
+      }
+      .atc-cw-extra-name { opacity: 0.75; }
+      /* With extra values the weather box can get wide: it gives way to the clock box
+       * and keeps a gap from it, the values wrap, and one too long for the box is cut. */
+      .atc-cw-with-extra .atc-cw-corners { gap: 8px; box-sizing: border-box; min-width: 0; }
+      .atc-cw-style--split.atc-cw-with-extra .atc-cw-corners { gap: 0; }
+      .atc-cw-has-extra { min-width: 0; }
+      .atc-cw-with-extra .atc-cw-badge--clock { flex-shrink: 0; }
+      .atc-cw-badge-row-extra { min-width: 0; max-width: 100%; }
+      .atc-cw-extra { min-width: 0; max-width: 100%; }
+      .atc-cw-extra > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+      .atc-cw-style--wallpanel .atc-cw-badge-row-extra { gap: 3px 9px; }
+      .atc-cw-style--stage .atc-cw-badge-row-extra {
+        grid-column: 1 / -1;
+        justify-content: center;
+        gap: 3px 10px;
+        padding-top: 3px;
+        opacity: 0.85;
+      }
+      .atc-cw-style--split .atc-cw-badge-row-extra { justify-content: center; }
+      /* cinematic: the extra values go on a line of their own under the others, and the
+       * panel grows with them (its text block is otherwise laid over a fixed height) */
+      .atc-cw-style--cinematic.atc-cw-with-extra .atc-cw-corners { position: relative; }
+      .atc-cw-style--cinematic .atc-cw-has-extra { flex-wrap: wrap; }
+      .atc-cw-style--cinematic .atc-cw-badge-row-extra { flex-basis: 100%; order: 5; }
       /* Row 2: wind + humidity */
       .atc-cw-badge-row2 {
         display: flex;

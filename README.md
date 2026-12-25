@@ -771,7 +771,7 @@ When used with `show_widget_in_cycle: true`, the card ensures **both** the weath
 | `stage` | Large centered clock on top; weather compacted into a single horizontal frosted pill below |
 | `split` | Card divided into two equal full-height panels — left: weather icon + temperature, right: clock |
 | `cinematic` | Animated weather background fills the entire card; all info condensed into a transparent caption bar pinned to the bottom |
-| `wallpanel` | Default layout with larger weather typography for wall-mounted displays; hides high/low temperatures and wind and focuses on temperature + humidity |
+| `wallpanel` | Default layout with larger weather typography for wall-mounted displays; hides high/low temperatures and wind and focuses on temperature + humidity. Add your own values with `clear_weather_extra` |
 
 > The `split` style works with all weather modes including `weather_forecast` — the first panel shows weather + clock side by side, then alternates with the 7-day forecast.
 
@@ -1465,6 +1465,7 @@ The tab shows an **ON** badge when overlay mode is active.
 | `clear_weather_temp_high_entity` | `string` | — | Override today's high temperature with a sensor |
 | `clear_weather_temp_low_entity` | `string` | — | Override today's low temperature with a sensor |
 | `clear_weather_aqi_entity` | `string` | — | Show air quality / PM2.5 from a sensor in the weather badge |
+| `clear_weather_extra` | `list` | — | **New in 1.3.40** — extra values in the weather badge, from any entity (wind, illuminance, rain…). Each item: `entity` (required), `icon` (`mdi:` icon or emoji), `name` (short label), `attribute` (show an attribute instead of the state). Values use Home Assistant's own formatting and unit; with neither `icon` nor `name` the entity's own icon is shown. Works with every weather badge style |
 | `show_history_button` | `boolean` | `true` | Set `false` to hide the 📋 history button completely |
 | `show_snooze_button` | `boolean` | `true` | Set `false` to hide the 💤 snooze button completely |
 | `test_mode` | `boolean` | `false` | Show all alerts as active (ignore conditions) — for editor preview only |
